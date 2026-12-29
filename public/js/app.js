@@ -2954,7 +2954,7 @@
       $('micmsg').textContent =
         e.name === 'NotFoundError'
           ? 'No microphone found. Plug one in and try again.'
-          : 'The mic is blocked. Allow it for this page and in your browser, then press the button again. It needs a desktop browser such as Chrome; the Claude app may not allow it.';
+          : 'The mic is blocked. Allow it for this page and in your browser, then press the button again. If that doesn’t work, try Chrome.';
       return;
     }
 
@@ -3379,7 +3379,7 @@
     return clean;
   }
 
-  $('exp').onclick = async () => {
+  $('exp').onclick = () => {
     const name = 'country-roads-backup.json';
     const data = JSON.stringify({
       app: 'country-roads',
@@ -3389,23 +3389,6 @@
       best: store.get('roads.drillBest', {}),
       got: earnedSongs,
     });
-
-    if (window.claude?.use) {
-      const d = await claude.use('downloads');
-      if (!d) return showMoveMessage("Downloads aren't available here.");
-
-      try {
-        await d.save({
-          filename: name,
-          data,
-        });
-        showMoveMessage('Saved. Open that file on your other device with Open a saved file.');
-      } catch {
-        showMoveMessage('The download was canceled.');
-      }
-
-      return;
-    }
 
     const a = document.createElement('a');
 
@@ -3518,12 +3501,6 @@
     $('qrb').ariaExpanded = false;
     showMoveMessage('');
     if (!show) return;
-
-    if (window.claude?.use) {
-      return showMoveMessage(
-        'The QR code starts working once this page is on its own website. Until then, use the file.'
-      );
-    }
 
     try {
       await loadQrLibrary();
