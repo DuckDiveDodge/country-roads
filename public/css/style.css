@@ -818,28 +818,34 @@ header h1 {
   flex: none;
 }
 
-/* back to the main site: only where there is plenty of room beside the logo */
+/* back to the main site: follows the left edge of the screen, and goes away when it would reach the logo */
 #back {
   display: none;
 }
 
-@media (min-width: 1260px) {
+@media (min-width: 1700px) {
   #back {
-    display: block;
-    flex: none;
-    margin-right: 4px;
-    padding: 7px 12px;
+    position: absolute;
+    left: 16px;
+    top: 0;
+    height: 86px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
     color: var(--soft);
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
-    border: 1px solid var(--rule);
-    border-radius: 10px;
+  }
+
+  #back span:first-child {
+    font-size: 20px;
   }
 
   #back:hover {
     color: var(--ink);
-    border-color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 }
 
