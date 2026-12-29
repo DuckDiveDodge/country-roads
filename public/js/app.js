@@ -3193,16 +3193,26 @@
 
   $('clear').onclick = clearForm;
 
-  // About opens upward: the page scrolls by as much as it grew, so the button stays under the pointer
-  $('aboutb').onclick = () => {
-    const button = $('aboutb');
-    const before = button.getBoundingClientRect().top;
-    const open = $('about').hidden;
-
-    $('about').hidden = !open;
-    button.ariaExpanded = open;
-    scrollBy({ top: button.getBoundingClientRect().top - before, behavior: 'instant' });
+  // About: a bubble over the page. The link, Escape or a click anywhere else closes it
+  const showAbout = on => {
+    $('about').hidden = !on;
+    $('aboutb').ariaExpanded = on;
   };
+
+  $('aboutb').onclick = () => showAbout($('about').hidden);
+
+  addEventListener('click', e => {
+    if (!$('about').hidden && !e.target.closest('#about, #aboutb')) {
+      showAbout(false);
+    }
+  });
+
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('about').hidden) {
+      showAbout(false);
+      $('aboutb').focus();
+    }
+  });
 
   for (const q of document.querySelectorAll('.q')) {
     q.onclick = () => {

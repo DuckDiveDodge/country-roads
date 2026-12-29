@@ -1632,9 +1632,13 @@ footer .row {
   justify-content: space-between;
 }
 
+#aboutw {
+  position: relative;
+  margin-left: auto;
+}
+
 /* looks like the links beside it, not like the game's buttons */
 #aboutb {
-  margin-left: auto;
   min-height: 28px;
   padding: 2px 0;
   background: none;
@@ -1650,9 +1654,45 @@ footer .row {
   filter: none;
 }
 
+/* a speech bubble that comes up from the About link */
 #about {
-  max-width: 68ch;
-  margin-bottom: 20px;
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 10px);
+  z-index: 3;
+  width: min(440px, calc(100vw - 32px));
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgb(0 0 0/0.45);
+  transform-origin: calc(100% - 24px) 100%;
+  animation: bubble 0.18s ease-out;
+}
+
+@keyframes bubble {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+#about::after {
+  content: '';
+  position: absolute;
+  right: 16px;
+  bottom: -8px;
+  width: 14px;
+  height: 14px;
+  background: inherit;
+  border: solid var(--line);
+  border-width: 0 1px 1px 0;
+  transform: rotate(45deg);
+}
+
+#about > div {
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  padding: 18px 20px 20px;
 }
 
 #about h2 {
@@ -1661,6 +1701,8 @@ footer .row {
 
 #about p {
   margin: 10px 0 0;
+  color: var(--ink);
+  font-size: 15px;
 }
 
 footer a {
