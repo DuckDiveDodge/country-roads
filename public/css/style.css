@@ -1628,6 +1628,27 @@ footer p {
   color: var(--soft);
 }
 
+footer .row {
+  justify-content: space-between;
+}
+
+#aboutb {
+  margin-left: auto;
+}
+
+#about {
+  max-width: 68ch;
+  margin-bottom: 20px;
+}
+
+#about h2 {
+  font-size: 20px;
+}
+
+#about p {
+  margin: 10px 0 0;
+}
+
 footer a {
   color: var(--ink);
   font-weight: 700;
