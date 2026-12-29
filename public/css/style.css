@@ -1632,8 +1632,22 @@ footer .row {
   justify-content: space-between;
 }
 
+/* looks like the links beside it, not like the game's buttons */
 #aboutb {
   margin-left: auto;
+  min-height: 28px;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  transform: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#aboutb:hover {
+  color: var(--hot);
+  filter: none;
 }
 
 #about {
