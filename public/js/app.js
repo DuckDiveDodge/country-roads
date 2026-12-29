@@ -34,15 +34,6 @@
     },
   };
 
-  const STARTER_SONG = {
-    name: 'Practice loop: G D Em C',
-    text: '| G | D | Em | C |\n| G | D | Em | C |',
-    bpm: 90,
-    capo: 0,
-    tuning: STANDARD_TUNING,
-    strum: 0,
-  };
-
   // Red River Valley is a folk song from the 1800s, in the public domain. This simple version was arranged for this page.
   const RED_RIVER_VALLEY = {
     name: 'Red River Valley (simplified)',
@@ -57,14 +48,14 @@
   Object.assign(pickedShapes, store.get('roads.shapes', {}));
 
   let songs = store
-    .get('roads.songs', [STARTER_SONG, RED_RIVER_VALLEY])
+    .get('roads.songs', [RED_RIVER_VALLEY])
     .filter(q => q && (typeof q.text === 'string' || Array.isArray(q.events)))
     .map(q =>
       Array.isArray(q.tuning) && q.tuning.length === 6 ? q : { ...q, tuning: STANDARD_TUNING }
     );
 
   if (!songs.length) {
-    songs = [STARTER_SONG];
+    songs = [RED_RIVER_VALLEY];
   }
 
   for (const q of songs) {
@@ -3422,7 +3413,7 @@
     }
 
     const old = songs.length;
-    const starter = q => [STARTER_SONG.name, RED_RIVER_VALLEY.name].includes(q.name);
+    const starter = q => q.name === RED_RIVER_VALLEY.name;
     const same = (a, b) =>
       a.name === b.name &&
       (a.text || JSON.stringify(a.events)) === (b.text || JSON.stringify(b.events));
@@ -4074,7 +4065,7 @@
     songs.splice(currentSong, 1);
 
     if (!songs.length) {
-      songs = [STARTER_SONG];
+      songs = [RED_RIVER_VALLEY];
     }
 
     store.set('roads.songs', songs);
