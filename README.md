@@ -103,11 +103,11 @@ Everything is saved in the browser you're using. It stays after you close the br
 
 # For developers
 
-The whole app is one file, `index.html`: plain HTML, CSS and JavaScript, with no framework and no server code.
+Plain HTML, CSS and JavaScript in `public/`, with no framework, no build step and no server code.
 
 ## Outside code
 
-These load only when needed, from jsDelivr, at a fixed version and with an integrity check.
+These are kept in `public/vendor/`, exactly as released, and load only when needed. Their own licenses apply to them.
 
 | Library | Used for | License |
 |---|---|---|
@@ -115,21 +115,21 @@ These load only when needed, from jsDelivr, at a fixed version and with an integ
 | pdf.js 3.11.174 | PDFs | Apache-2.0 |
 | qrcode-generator 1.4.4 | The settings QR code | MIT |
 
-The Overpass font (OFL) comes from Google Fonts. Without a connection the app falls back to a system font, and everything but those three features still works.
+The Overpass font (OFL) comes from Google Fonts. If it can't load, the app uses a system font.
 
 ## How the code is laid out
 
-The file has three scripts. The first two know nothing about the page.
+There are three scripts, loaded in this order. The first two know nothing about the page.
 
 | Part | What's in it | Good places to start |
 |---|---|---|
-| Styles | All CSS. Each theme sets its own color variables on `[data-scene]` | `:root` |
-| Page | Top bar, road, buttons, settings, song form, How to play | `<header>` |
-| `engine` | Reading music and listening. No page code, so it can be tested on its own in Node | `parseText`, `StrumTake` |
-| `scenes` | The backdrops | `SCENES`, `paintScene` |
-| Main script | Everything you can click, plus the game itself | `openSong`, `onFrame` |
+| `css/style.css` | All CSS. Each theme sets its own color variables on `[data-scene]` | `:root` |
+| `index.html` | Top bar, road, buttons, settings, song form, How to play | `<header>` |
+| `js/engine.js` | Reading music and listening. No page code, so it can be tested on its own in Node | `parseText`, `StrumTake` |
+| `js/scenes.js` | The backdrops | `SCENES`, `paintScene` |
+| `js/app.js` | Everything you can click, plus the game itself | `openSong`, `onFrame` |
 
-The main script is split by titled comment blocks, in this order: saved songs and settings, current state, opening and editing songs, choosing a part, chord drill, playing and pausing, kept scores, chord diagrams, the row of chord changes, strum pattern, grading, tuner, mic delay test, main loop, drawing, controls, moving to another device, song form and builder, uploaded files, fitting the buttons to the screen.
+`js/app.js` is split by titled comment blocks, in this order: saved songs and settings, current state, opening and editing songs, choosing a part, chord drill, playing and pausing, kept scores, chord diagrams, the row of chord changes, strum pattern, grading, tuner, mic delay test, main loop, drawing, controls, moving to another device, song form and builder, uploaded files, fitting the buttons to the screen.
 
 `$('id')` is short for `document.getElementById('id')`.
 
@@ -283,8 +283,8 @@ Everything is in the browser's `localStorage`. The main keys:
 - A sheet stops at 3,000 bars or about 20,000 notes, so a trick sheet can't freeze the page.
 - Damaged saved data is ignored instead of stopping the app.
 - The PDF reader has its code-running feature turned off, because that version has a known hole there (CVE-2024-4367).
-- Outside libraries are locked to an exact file. If the file changes, the browser won't run it.
-- The font and libraries come from Google Fonts and jsDelivr, so those companies can see that a visitor loaded them.
+- `public/_headers` sets a strict security policy: only this site's own script files run, inline scripts and inline styles are blocked, and the microphone is the only device it can ask for.
+- The font comes from Google Fonts, so Google can see that a visitor loaded it. Nothing else comes from outside.
 
 ## Known limits
 
@@ -299,7 +299,9 @@ Everything is in the browser's `localStorage`. The main keys:
 
 Copyright (C) 2026 DuckDiveDodge
 
-The code is under the GNU Affero General Public License, version 3 (AGPL-3.0-only). The full text is in the LICENSE file. In short: you can use it, change it and share it. If you share a changed version, or let people use one online, you have to give them its code under the same license.
+The code is under the GNU Affero General Public License, version 3 (AGPL-3.0-only). The full text is in `LICENSE.txt`. In short: you can use it, change it and share it. If you share a changed version, or let people use one online, you have to give them its code under the same license.
+
+The libraries in `public/vendor/` keep their own licenses, listed under [Outside code](#outside-code).
 
 The Country Roads name and logo are not part of that: all rights reserved. If you share your own version, give it its own name and logo.
 

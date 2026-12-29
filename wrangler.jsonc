@@ -1,0 +1,19 @@
+{
+  // Cloudflare Workers static site: serves ./public at duckdivedodge.com/country-roads
+  "name": "country-roads",
+  "compatibility_date": "2026-09-01",
+  "workers_dev": false,
+  "preview_urls": true,
+  "routes": [
+    { "pattern": "duckdivedodge.com/country-roads", "zone_name": "duckdivedodge.com" },
+    { "pattern": "duckdivedodge.com/country-roads/*", "zone_name": "duckdivedodge.com" },
+    { "pattern": "www.duckdivedodge.com/country-roads", "zone_name": "duckdivedodge.com" },
+    { "pattern": "www.duckdivedodge.com/country-roads/*", "zone_name": "duckdivedodge.com" }
+  ],
+  "assets": {
+    "directory": "./public",
+    "base_path": "/country-roads"
+  },
+  // Needed for branch preview builds (npx wrangler preview)
+  "previews": {}
+}
