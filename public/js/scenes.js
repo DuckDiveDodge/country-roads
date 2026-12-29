@@ -1199,236 +1199,248 @@ function paintScene(id, ctx, W, H, horizon, hitLine, half, leftEdge = 0, rightEd
       );
     }
 
+    // Everything standing in the fields, as [how near, draw]. It is drawn farthest first,
+    // so the grass in front of a tree covers the foot of its trunk.
+    const layers = [];
+
     // the far end of both fields: small, close together, all the way back to where the road ends
     for (let j = 0; j < 14; j++) {
       const s = 0.003 + 0.095 * (j / 13) ** 1.5;
-      const y = yAt(s);
-      const h = H * (0.005 + 0.34 * s);
-      const step = (3.4 + 210 * s) * u;
+      layers.push([
+        s,
+        () => {
+          const y = yAt(s);
+          const h = H * (0.005 + 0.34 * s);
+          const step = (3.4 + 210 * s) * u;
 
-      for (let n = 0, x = fenceX(s) - 1; x > leftEdge; n++) {
-        pin(200 + j, n);
-        x -= step * mix(0.5, 1.5);
-        const tall = h * mix(0.6, 1.05) * Math.min(1, 0.35 + (fenceX(s) - x) / (40 * u));
-        const lean = tall * mix(-0.12, 0.2);
-        const color = theme.stalk[(rnd() * 3) | 0];
-        const ear = Math.max(0.7, tall * 0.058);
+          for (let n = 0, x = fenceX(s) - 1; x > leftEdge; n++) {
+            pin(200 + j, n);
+            x -= step * mix(0.5, 1.5);
+            const tall = h * mix(0.6, 1.05) * Math.min(1, 0.35 + (fenceX(s) - x) / (40 * u));
+            const lean = tall * mix(-0.12, 0.2);
+            const color = theme.stalk[(rnd() * 3) | 0];
+            const ear = Math.max(0.7, tall * 0.058);
 
-        line(
-          [
-            [x, y],
-            [x + lean, y - tall],
-          ],
-          color,
-          Math.max(0.6, 1.9 * s * u)
-        );
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.ellipse(x + lean, y - tall, ear, ear * 2, 0.15, 0, 7);
-        ctx.fill();
-      }
+            line(
+              [
+                [x, y],
+                [x + lean, y - tall],
+              ],
+              color,
+              Math.max(0.6, 1.9 * s * u)
+            );
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.ellipse(x + lean, y - tall, ear, ear * 2, 0.15, 0, 7);
+            ctx.fill();
+          }
 
-      for (let n = 0, x = centerX + edge(s) * 1.06 + 1; x < rightEdge; n++) {
-        pin(220 + j, n);
-        x += step * 0.55 * mix(0.5, 1.5);
-        const tall = h * 0.42 * mix(0.5, 1.1);
+          for (let n = 0, x = centerX + edge(s) * 1.06 + 1; x < rightEdge; n++) {
+            pin(220 + j, n);
+            x += step * 0.55 * mix(0.5, 1.5);
+            const tall = h * 0.42 * mix(0.5, 1.1);
 
-        line(
-          [
-            [x, y],
-            [x + tall * mix(-0.35, 0.45), y - tall],
-          ],
-          theme.grass[(rnd() * 3) | 0],
-          Math.max(0.7, 2.2 * s * u)
-        );
-      }
+            line(
+              [
+                [x, y],
+                [x + tall * mix(-0.35, 0.45), y - tall],
+              ],
+              theme.grass[(rnd() * 3) | 0],
+              Math.max(0.7, 2.2 * s * u)
+            );
+          }
+        },
+      ]);
     }
 
     const fence = [];
 
     for (let j = 0; j < 30; j++) {
       const s = 0.05 + 1.25 * (j / 29) ** 1.7;
-      const y = yAt(s);
-      const h = H * (0.016 + 0.125 * s);
+      layers.push([
+        s,
+        () => {
+          const y = yAt(s);
+          const h = H * (0.016 + 0.125 * s);
 
-      for (let q0 = 0, t = 0; t < centerX + 20; q0++) {
-        pin(10 + j, q0);
-        t += (17 + 54 * s) * u * mix(0.4, 1.7);
-        const x = centerX - t;
-        const dd = fenceX(s) - x - 6 * s * u;
+          for (let q0 = 0, t = 0; t < centerX + 20; q0++) {
+            pin(10 + j, q0);
+            t += (17 + 54 * s) * u * mix(0.4, 1.7);
+            const x = centerX - t;
+            const dd = fenceX(s) - x - 6 * s * u;
 
-        if (dd < 0) continue;
-        const hh = h * mix(0.7, 1.12) * Math.min(1, 0.5 + dd / (70 * u));
-        const l = hh * mix(0.03, 0.24) * (rnd() < 0.8 ? 1 : -1);
-        const yy = y + mix(-0.3, 0.3) * h * 0.3;
-        const c = theme.stalk[(rnd() * 3) | 0];
-        const w = Math.max(0.7, 1.9 * s * u);
-        const tx = x + l;
-        const ty = yy - hh;
+            if (dd < 0) continue;
+            const hh = h * mix(0.7, 1.12) * Math.min(1, 0.5 + dd / (70 * u));
+            const l = hh * mix(0.03, 0.24) * (rnd() < 0.8 ? 1 : -1);
+            const yy = y + mix(-0.3, 0.3) * h * 0.3;
+            const c = theme.stalk[(rnd() * 3) | 0];
+            const w = Math.max(0.7, 1.9 * s * u);
+            const tx = x + l;
+            const ty = yy - hh;
 
-        ctx.strokeStyle = c;
-        ctx.lineWidth = w;
-        ctx.beginPath();
-        ctx.moveTo(x, yy);
-        ctx.quadraticCurveTo(x, yy - hh * 0.55, tx, ty);
-        ctx.stroke();
-
-        if (s > 0.2) {
-          ctx.lineWidth = w * 0.8;
-          ctx.beginPath();
-          ctx.moveTo(x + l * 0.12, yy - hh * 0.35);
-          ctx.quadraticCurveTo(
-            x + l * 0.12 + hh * 0.1,
-            yy - hh * 0.52,
-            x + l * 0.12 + hh * 0.17,
-            yy - hh * 0.4
-          );
-          ctx.stroke();
-        }
-
-        // the ear: paired grains, then whiskers
-        const n = s > 0.16 ? 5 : 2;
-        const g = hh * 0.045;
-        const ux = (l * 0.3) / hh;
-
-        for (let q = 0; q < n; q++) {
-          for (const d of [-1, 1]) {
-            const px = tx + ux * q * g * 1.5 + d * g * 0.42;
-            const py = ty - q * g * 1.35;
-
-            ctx.fillStyle = d < 0 ? theme.stalk[0] : c;
+            ctx.strokeStyle = c;
+            ctx.lineWidth = w;
             ctx.beginPath();
-            ctx.ellipse(px, py, Math.max(0.8, g * 0.42), Math.max(1.1, g * 0.85), d * 0.4, 0, 7);
-            ctx.fill();
+            ctx.moveTo(x, yy);
+            ctx.quadraticCurveTo(x, yy - hh * 0.55, tx, ty);
+            ctx.stroke();
 
-            if (s > 0.3) {
+            if (s > 0.2) {
+              ctx.lineWidth = w * 0.8;
+              ctx.beginPath();
+              ctx.moveTo(x + l * 0.12, yy - hh * 0.35);
+              ctx.quadraticCurveTo(
+                x + l * 0.12 + hh * 0.1,
+                yy - hh * 0.52,
+                x + l * 0.12 + hh * 0.17,
+                yy - hh * 0.4
+              );
+              ctx.stroke();
+            }
+
+            // the ear: paired grains, then whiskers
+            const n = s > 0.16 ? 5 : 2;
+            const g = hh * 0.045;
+            const ux = (l * 0.3) / hh;
+
+            for (let q = 0; q < n; q++) {
+              for (const d of [-1, 1]) {
+                const px = tx + ux * q * g * 1.5 + d * g * 0.42;
+                const py = ty - q * g * 1.35;
+
+                ctx.fillStyle = d < 0 ? theme.stalk[0] : c;
+                ctx.beginPath();
+                ctx.ellipse(px, py, Math.max(0.8, g * 0.42), Math.max(1.1, g * 0.85), d * 0.4, 0, 7);
+                ctx.fill();
+
+                if (s > 0.3) {
+                  line(
+                    [
+                      [px, py - g * 0.6],
+                      [px + d * g * 1.1 + ux * g * 3, py - g * 3.4],
+                    ],
+                    theme.stalk[0] + 'b0',
+                    Math.max(0.6, w * 0.35)
+                  );
+                }
+              }
+            }
+          }
+
+          for (let n = 0, t = 0; t < centerX + 6; n++) {
+            pin(50 + j, n);
+            t += Math.max(2.6, 9 * s * u + 1.5) * mix(0.6, 1.5);
+            const x = centerX + t;
+            const dd = t - edge(s) * 1.12;
+
+            if (dd < 0) continue;
+            const hh = h * 0.36 * mix(0.5, 1.1);
+
+            ctx.strokeStyle = theme.grass[(rnd() * 3) | 0];
+            ctx.lineWidth = Math.max(0.8, 2.2 * s * u);
+            ctx.beginPath();
+            ctx.moveTo(x, y + h * 0.1);
+            ctx.quadraticCurveTo(x, y - hh * 0.5, x + hh * mix(-0.35, 0.45), y - hh);
+            ctx.stroke();
+          }
+
+          if (j > 3) {
+            for (let k = 0; k < 9; k++) {
+              pin(90 + j, k);
+              const x = centerX + edge(s) * 1.18 + rnd() * W * 0.55;
+              const f = Math.max(1, 4.6 * s * u * mix(0.7, 1.2));
+              const fy = y - h * mix(0.25, 0.5);
+              const kind = (rnd() * 4) | 0;
+
               line(
                 [
-                  [px, py - g * 0.6],
-                  [px + d * g * 1.1 + ux * g * 3, py - g * 3.4],
+                  [x, y + h * 0.08],
+                  [x, fy],
                 ],
-                theme.stalk[0] + 'b0',
-                Math.max(0.6, w * 0.35)
+                theme.grass[2],
+                Math.max(0.8, 1.6 * s * u)
               );
-            }
-          }
-        }
-      }
 
-      for (let n = 0, t = 0; t < centerX + 6; n++) {
-        pin(50 + j, n);
-        t += Math.max(2.6, 9 * s * u + 1.5) * mix(0.6, 1.5);
-        const x = centerX + t;
-        const dd = t - edge(s) * 1.12;
+              if (kind === 3) {
+                ctx.fillStyle = '#fffaf0d8';
+                for (let a = 0; a < 9; a++) {
+                  ctx.beginPath();
+                  ctx.arc(
+                    x + Math.cos(a * 0.7) * f * 1.1 * (a % 3 ? 1 : 0.4),
+                    fy - Math.abs(Math.sin(a * 0.7)) * f * 0.5,
+                    f * 0.36,
+                    0,
+                    7
+                  );
+                  ctx.fill();
+                }
+              } // Queen Anne's lace
+              else {
+                ctx.fillStyle = theme.flower[kind];
+                for (let a = 0; a < 7; a++) {
+                  ctx.beginPath();
+                  ctx.arc(
+                    x + Math.cos(a * 0.9) * f * 0.8,
+                    fy + Math.sin(a * 0.9) * f * 0.62,
+                    f * 0.42,
+                    0,
+                    7
+                  );
+                  ctx.fill();
+                }
 
-        if (dd < 0) continue;
-        const hh = h * 0.36 * mix(0.5, 1.1);
-
-        ctx.strokeStyle = theme.grass[(rnd() * 3) | 0];
-        ctx.lineWidth = Math.max(0.8, 2.2 * s * u);
-        ctx.beginPath();
-        ctx.moveTo(x, y + h * 0.1);
-        ctx.quadraticCurveTo(x, y - hh * 0.5, x + hh * mix(-0.35, 0.45), y - hh);
-        ctx.stroke();
-      }
-
-      if (j > 3) {
-        for (let k = 0; k < 9; k++) {
-          pin(90 + j, k);
-          const x = centerX + edge(s) * 1.18 + rnd() * W * 0.55;
-          const f = Math.max(1, 4.6 * s * u * mix(0.7, 1.2));
-          const fy = y - h * mix(0.25, 0.5);
-          const kind = (rnd() * 4) | 0;
-
-          line(
-            [
-              [x, y + h * 0.08],
-              [x, fy],
-            ],
-            theme.grass[2],
-            Math.max(0.8, 1.6 * s * u)
-          );
-
-          if (kind === 3) {
-            ctx.fillStyle = '#fffaf0d8';
-            for (let a = 0; a < 9; a++) {
-              ctx.beginPath();
-              ctx.arc(
-                x + Math.cos(a * 0.7) * f * 1.1 * (a % 3 ? 1 : 0.4),
-                fy - Math.abs(Math.sin(a * 0.7)) * f * 0.5,
-                f * 0.36,
-                0,
-                7
-              );
-              ctx.fill();
-            }
-          } // Queen Anne's lace
-          else {
-            ctx.fillStyle = theme.flower[kind];
-            for (let a = 0; a < 7; a++) {
-              ctx.beginPath();
-              ctx.arc(
-                x + Math.cos(a * 0.9) * f * 0.8,
-                fy + Math.sin(a * 0.9) * f * 0.62,
-                f * 0.42,
-                0,
-                7
-              );
-              ctx.fill();
-            }
-
-            ctx.fillStyle = kind === 1 ? '#8a5a9c' : theme.bark;
-            ctx.beginPath();
-            ctx.arc(x, fy, f * 0.42, 0, 7);
-            ctx.fill();
-          }
-        }
-      }
-
-      // split-rail fence between the field and the road
-      if (j % 4 === 1) {
-        fence.push(() => {
-          const f = H * 0.12;
-
-          const rail = (p, q) => {
-            for (const r of [0.45, 0.85]) {
-              line(
-                [
-                  [fenceX(p), yAt(p) - f * p * r],
-                  [fenceX(q), yAt(q) - f * q * r],
-                ],
-                theme.fence,
-                Math.max(Math.min(1, 0.5 + p * 12), 6 * p * u)
-              );
-            }
-          };
-
-          const post = p =>
-            line(
-              [
-                [fenceX(p), yAt(p) + Math.min(2, p * 50)],
-                [fenceX(p), yAt(p) - f * p],
-              ],
-              theme.fence,
-              Math.max(Math.min(1.4, 0.7 + p * 18), 10 * p * u)
-            );
-
-          // the last stretch, with posts closer and closer together until the road ends
-          if (j === 1) {
-            const far = [0.002, 0.008, 0.013, 0.018, 0.025, 0.035, s];
-            for (let k = 1; k < far.length; k++) {
-              rail(far[k - 1], far[k]);
-              post(far[k - 1]);
+                ctx.fillStyle = kind === 1 ? '#8a5a9c' : theme.bark;
+                ctx.beginPath();
+                ctx.arc(x, fy, f * 0.42, 0, 7);
+                ctx.fill();
+              }
             }
           }
 
-          rail(s, 0.05 + 1.25 * ((j + 4) / 29) ** 1.7);
-          post(s);
-        });
-      }
+          // split-rail fence between the field and the road
+          if (j % 4 === 1) {
+            fence.push(() => {
+              const f = H * 0.12;
+
+              const rail = (p, q) => {
+                for (const r of [0.45, 0.85]) {
+                  line(
+                    [
+                      [fenceX(p), yAt(p) - f * p * r],
+                      [fenceX(q), yAt(q) - f * q * r],
+                    ],
+                    theme.fence,
+                    Math.max(Math.min(1, 0.5 + p * 12), 6 * p * u)
+                  );
+                }
+              };
+
+              const post = p =>
+                line(
+                  [
+                    [fenceX(p), yAt(p) + Math.min(2, p * 50)],
+                    [fenceX(p), yAt(p) - f * p],
+                  ],
+                  theme.fence,
+                  Math.max(Math.min(1.4, 0.7 + p * 18), 10 * p * u)
+                );
+
+              // the last stretch, with posts closer and closer together until the road ends
+              if (j === 1) {
+                const far = [0.002, 0.008, 0.013, 0.018, 0.025, 0.035, s];
+                for (let k = 1; k < far.length; k++) {
+                  rail(far[k - 1], far[k]);
+                  post(far[k - 1]);
+                }
+              }
+
+              rail(s, 0.05 + 1.25 * ((j + 4) / 29) ** 1.7);
+              post(s);
+            });
+          }
+        },
+      ]);
     }
-
-    fence.forEach(d => d()); // nearer to us than any of the wheat, so always in front of it
 
     // trees on the meadow side only: nobody leaves trees in a wheat field
     for (const [x, s, h] of [
@@ -1440,9 +1452,34 @@ function paintScene(id, ctx, W, H, horizon, hitLine, half, leftEdge = 0, rightEd
       [0.93, 0.27, 0.21],
       [1, 0.46, 0.3],
     ]) {
-      pin(130, (s * 1e3) | 0);
-      tree(W * x, yAt(s) + 4, H * h);
+      layers.push([
+        s,
+        () => {
+          pin(130, (s * 1e3) | 0);
+          tree(W * x, yAt(s) + 4, H * h);
+
+          // grass growing right around the trunk, so its foot never shows
+          const wide = H * h * 0.055;
+          const tall = H * (0.016 + 0.125 * s) * 0.36;
+
+          for (let k = 0; k < 15; k++) {
+            const gx = W * x + wide * mix(-1.5, 1.5);
+            const gy = yAt(s) + 4 + wide * mix(0.35, 0.8);
+            const gh = tall * mix(0.7, 1.15) + wide * 0.4;
+
+            ctx.strokeStyle = theme.grass[(rnd() * 3) | 0];
+            ctx.lineWidth = Math.max(0.8, 2.2 * s * u);
+            ctx.beginPath();
+            ctx.moveTo(gx, gy);
+            ctx.quadraticCurveTo(gx, gy - gh * 0.55, gx + gh * mix(-0.35, 0.45), gy - gh);
+            ctx.stroke();
+          }
+        },
+      ]);
     }
+
+    layers.sort((p, q) => p[0] - q[0]).forEach(l => l[1]());
+    fence.forEach(d => d()); // nearer to us than any of the wheat, so always in front of it
   } else if (theme.kind === 'stage') {
     // ----- Concert stage -----
     ctx.fillStyle = grad(0, H, ['#1c060c', '#5c1524', '#2a0a12', '#12050a']);

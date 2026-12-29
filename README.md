@@ -58,7 +58,7 @@ Read from a pasted or uploaded sheet, if it's written there:
 - **Tempo**: "98 BPM", "Tempo: 98", "♩ = 98"
 - **Time**: "6/8", "Time: 3/4"
 - **Strumming**: "D - D U D U", "down, down-up"
-- **Tab marks**: `h p t / \ s b ^ r ~ v w ( )`, plus any legend on the sheet that changes them
+- **Tab marks**: `h p t / \ s b ^ r ~ v w ( )`, plus any legend on the sheet that changes them. "What the symbols mean", under the song box, explains each one
 
 If it isn't on the sheet, you set it. Chords without bar lines get one bar each. Hammer-ons and other marks in Guitar Pro files are not shown yet.
 

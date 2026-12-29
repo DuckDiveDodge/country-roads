@@ -63,6 +63,9 @@
   </head>
   <body>
     <header class="wrap row">
+      <a id="back" href="https://duckdivedodge.com/"
+        ><span aria-hidden="true">←</span> Back to duckdivedodge.com</a
+      >
       <h1 aria-label="Country Roads, a tab highway guitar game">
         <svg id="logo" viewBox="0 0 434 108" aria-hidden="true">
           <clipPath id="pk">
@@ -343,9 +346,38 @@
               id="text"
               spellcheck="false"
               maxlength="300000"
-              placeholder="| G | C | Em D |"
+              placeholder="[Verse]
+| G | C | Em D | G |
+
+[Solo]
+e|----------------|----------------|
+B|--------------5-|-8b10----5------|
+G|-----5h7--------|------7~---7p5--|
+D|-5/7-------7\5--|----------------|
+A|----------------|------------(7)-|
+E|----------------|----------------|"
               aria-label="Tab or chords"
             ></textarea>
+            <details id="sym">
+              <summary>What the symbols mean</summary>
+              <ul role="list">
+                <li><code>| G | C |</code><span>Chords. Each <code>|</code> starts a new bar</span></li>
+                <li><code>0</code><span>Open string: play it with no finger on it</span></li>
+                <li><code>5h7</code><span>Hammer on: pick 5, then tap a finger down on 7</span></li>
+                <li><code>7p5</code><span>Pull off: pick 7, then lift off so 5 rings</span></li>
+                <li><code>5/7</code><span>Slide up from 5 to 7</span></li>
+                <li><code>7\5</code><span>Slide down from 7 to 5</span></li>
+                <li><code>8b10</code><span>Bend: push the string until 8 sounds like 10</span></li>
+                <li><code>10r8</code><span>Release: let a bend back down</span></li>
+                <li><code>7~</code><span>Vibrato: shake the note</span></li>
+                <li><code>7t12</code><span>Tap: pick 7, then tap 12 with your picking hand</span></li>
+                <li><code>(7)</code><span>Ghost note: play it very softly</span></li>
+              </ul>
+              <p>
+                On the road, a slide is a slanted line, a bend is a curved arrow and vibrato is a
+                wave. If your tab has its own key, the app uses that instead.
+              </p>
+            </details>
             <div id="mk">
               <p id="mkh">Or build it here. Pick a group, then tap a chord to add a bar of it.</p>
               <div id="grps" class="row" role="group" aria-labelledby="mkh"></div>

@@ -4019,7 +4019,7 @@
     };
 
     $('nR').onclick = () => addNote();
-    group('Common');
+    group('');
   })();
 
   $('save').onclick = () => {
