@@ -34,28 +34,245 @@
     },
   };
 
-  // Red River Valley is a folk song from the 1800s, in the public domain. This simple version was arranged for this page.
-  const RED_RIVER_VALLEY = {
-    name: 'Red River Valley (simplified)',
-    text: '[Verse chords]\n| G | D | G | G |\n| G | G | D | D |\n| G | G | C | C |\n| D | D | G | G |\n\n[Verse melody]\ne|-----------------|-----------------|-----------------|-----------------|\nB|-----------------|-0-------0---0---|-0-----------0---|-----------------|\nG|-------------0---|-----------------|---------2-------|-2---0-----------|\nD|---------0-------|-----------------|-----------------|-----------------|\nA|-----------------|-----------------|-----------------|-----------------|\nE|-----------------|-----------------|-----------------|-----------------|\n\ne|-----------------|-----------------|-----------------|-----------------|\nB|-----------------|-0-----------0---|-3-------1---0---|-----------------|\nG|-------------0---|---------0-------|-----------------|-2---------------|\nD|---------0-------|-----------------|-----------------|-----------------|\nA|-----------------|-----------------|-----------------|-----------------|\nE|-----------------|-----------------|-----------------|-----------------|\n\ne|-----------------|-----------------|-----------------|-----------------|\nB|---------3---1---|-0-------0-------|-------------0---|-3---1-----------|\nG|-----------------|-------------2---|-0-------2-------|-----------------|\nD|-----------------|-----------------|-----------------|-----------------|\nA|-----------------|-----------------|-----------------|-----------------|\nE|-----------------|-----------------|-----------------|-----------------|\n\ne|-----------------|-----------------|-----------------|-----------------|\nB|-----------------|-----------------|---------0-------|-----------------|\nG|-----------------|-------------0---|-2-----------2---|-0---------------|\nD|---------2---2---|-0-------4-------|-----------------|-----------------|\nA|-----------------|-----------------|-----------------|-----------------|\nE|-----------------|-----------------|-----------------|-----------------|',
-    bpm: 100,
-    capo: 0,
-    tuning: STANDARD_TUNING,
-    strum: 0,
-    use: 'all',
-  };
+  // The songs everyone starts with. All four are old enough to be in the public domain, and the chords were arranged
+  // for this page. README.md says where the words come from.
+  const STARTER_SONGS = [
+    // folk song, in print by 1887
+    {
+      name: 'Red River Valley (simplified)',
+      text: `
+[Verse chords]
+          | G           | D           | G      | G |
+From this   valley they   say you are   going,   We will
+| G                | G              | D      | D |
+  miss your bright   eyes and sweet   smile,   For they
+| G           | G          | C        | C |
+  say you are   taking the   sunshine   That has
+| D              | D          | G      | G |
+  brightened our   pathway a-   while.
+
+[Verse melody]
+e|-----------------|-----------------|-----------------|-----------------|
+B|-----------------|-0-------0---0---|-0-----------0---|-----------------|
+G|-------------0---|-----------------|---------2-------|-2---0-----------|
+D|---------0-------|-----------------|-----------------|-----------------|
+A|-----------------|-----------------|-----------------|-----------------|
+E|-----------------|-----------------|-----------------|-----------------|
+           From this valley they       say you are       going,
+
+e|-----------------|-----------------|-----------------|-----------------|
+B|-----------------|-0-----------0---|-3-------1---0---|-----------------|
+G|-------------0---|---------0-------|-----------------|-2---------------|
+D|---------0-------|-----------------|-----------------|-----------------|
+A|-----------------|-----------------|-----------------|-----------------|
+E|-----------------|-----------------|-----------------|-----------------|
+           We will   miss your bright  eyes and sweet    smile,
+
+e|-----------------|-----------------|-----------------|-----------------|
+B|---------3---1---|-0-------0-------|-------------0---|-3---1-----------|
+G|-----------------|-------------2---|-0-------2-------|-----------------|
+D|-----------------|-----------------|-----------------|-----------------|
+A|-----------------|-----------------|-----------------|-----------------|
+E|-----------------|-----------------|-----------------|-----------------|
+           For they  say you are       taking the        sunshine
+
+e|-----------------|-----------------|-----------------|-----------------|
+B|-----------------|-----------------|---------0-------|-----------------|
+G|-----------------|-------------0---|-2-----------2---|-0---------------|
+D|---------2---2---|-0-------4-------|-----------------|-----------------|
+A|-----------------|-----------------|-----------------|-----------------|
+E|-----------------|-----------------|-----------------|-----------------|
+           That has  brightened our    pathway a-        while.`.slice(1),
+      bpm: 100,
+      capo: 0,
+      tuning: STANDARD_TUNING,
+      strum: 0,
+      use: 'all',
+    },
+    // words by John Newton, 1779. The tune, New Britain, is from the early 1800s
+    {
+      name: 'Amazing Grace (simplified)',
+      text: `
+[Verse chords]
+   | G      | G          | C         | G |
+A-   mazing   grace, how   sweet the   sound, that
+| G       | G           | D   | D |
+  saved a   wretch like   me!   I
+| G        | G         | C      | G |
+  once was   lost, but   now am   found, was
+| G          | D     | G    | G |
+  blind, but   now I   see.
+
+[Verse melody]
+e|-------------|-------------|-------------|-------------|-------------|
+B|-------------|---------0---|-0-----------|-------------|-------------|
+G|-------------|-0---------0-|---------2---|-0-----------|-------------|
+D|---------0---|-------------|-------------|---------2---|-0-------0---|
+A|-------------|-------------|-------------|-------------|-------------|
+E|-------------|-------------|-------------|-------------|-------------|
+           A-    mazing        grace, how    sweet the     sound, that
+
+e|-------------|-------------|-------------|-------------|
+B|---------0---|-0-----------|-3-----------|---------0---|
+G|-0---------0-|---------2---|-------------|-------------|
+D|-------------|-------------|-------------|-------------|
+A|-------------|-------------|-------------|-------------|
+E|-------------|-------------|-------------|-------------|
+   saved a       wretch like   me!                   I
+
+e|-------------|-------------|-------------|-------------|
+B|-3-------0---|-0-----------|-------------|-------------|
+G|-----------0-|---------2---|-0-----------|-------------|
+D|-------------|-------------|---------2---|-0-------0---|
+A|-------------|-------------|-------------|-------------|
+E|-------------|-------------|-------------|-------------|
+   once was      lost, but     now am        found, was
+
+e|-------------|-------------|-------------|
+B|---------0---|-0-----------|-------------|
+G|-0---------0-|---------2---|-0-----------|
+D|-------------|-------------|-------------|
+A|-------------|-------------|-------------|
+E|-------------|-------------|-------------|
+   blind, but    now I         see.`.slice(1),
+      bpm: 80,
+      capo: 0,
+      tuning: STANDARD_TUNING,
+      strum: '3/4:6:0',
+      use: 'all',
+    },
+    // English ballad, in print by the 1800s
+    {
+      name: 'Scarborough Fair',
+      text: `
+[Verse 1]
+   | Am            | Am        | G           | Am |
+O,   where are you   going? To   Scarborough   Fair,
+| C        | Am          | D        | Am |
+  Parsley,   sage, rose-   mary and   thyme.
+    | Am        | C    | C               | G |
+Re-   member me   to a   lass that lives   there,
+    | Am       | G     | Em            | Am |
+For   once she   was a   true lover of   mine.
+
+[Verse 2]
+| Am          | Am        | G       | Am |
+  Tell her to   make me a   cambric   shirt,
+| C        | Am          | D        | Am |
+  Parsley,   sage, rose-   mary and   thyme,
+      | Am      | C       | C       | G |
+With-   out any   seam or   needle-   work,
+    | Am        | G    | Em            | Am |
+And   she shall   be a   true lover of   mine.`.slice(1),
+      bpm: 100,
+      capo: 0,
+      tuning: STANDARD_TUNING,
+      strum: '3/4:6:0',
+      use: 'all',
+    },
+    // American folk song, collected in 1917
+    {
+      name: 'In the Pines',
+      text: `
+[Chorus]
+       | A             | A                | D         | A |
+In the   pines, in the   pines, where the   sun never   shines,
+      | A                 | E         | A      | A |
+And I   shivered when the   cold wind   blows.
+
+[Verse]
+       | A            | A           | D      | A |
+Little   girl, little   girl, don't   lie to   me.
+      | A       | E         | A      | A |
+Where   did you   stay last   night?
+  | A             | A                | D         | A |
+I   stayed in the   pines, where the   sun never   shines,
+      | A                 | E         | A      | A |
+And I   shivered when the   cold wind   blows.`.slice(1),
+      bpm: 90,
+      capo: 0,
+      tuning: STANDARD_TUNING,
+      strum: '3/4:6:0',
+      use: 'all',
+    },
+  ];
+
+  // Scales to practice. They have their own list, so they stay out of the song list, and they can't be edited or deleted.
+  // Each string is written "frets", low E first, for one position of the scale.
+  const SCALES = (() => {
+    const shapes = [
+      ['Em pentatonic', '0 3|0 2|0 2|0 2|0 3|0 3', 1],
+      ['Em pentatonic', '3 5|2 5|2 5|2 4|3 5|3 5', 2],
+      ['Em pentatonic', '5 7|5 7|5 7|4 7|5 8|5 7', 3],
+      ['Em pentatonic', '7 10|7 10|7 9|7 9|8 10|7 10', 4],
+      ['Em pentatonic', '10 12|10 12|9 12|9 12|10 12|10 12', 5],
+      ['Am pentatonic', '5 8|5 7|5 7|5 7|5 8|5 8', 1],
+      ['Am pentatonic', '8 10|7 10|7 10|7 9|8 10|8 10', 2],
+      ['Am pentatonic', '10 12|10 12|10 12|9 12|10 13|10 12', 3],
+      ['Am pentatonic', '0 3|0 3|0 2|0 2|1 3|0 3', 4],
+      ['Am pentatonic', '3 5|3 5|2 5|2 5|3 5|3 5', 5],
+      ['C major', '|3|0 2 3|0 2|0 1|', 0],
+      ['G major', '3|0 2 3|0 2 4|0 2|0 1 3|0 2 3', 0],
+    ];
+
+    return shapes.map(([scale, frets, position]) => {
+      const up = frets
+        .split('|')
+        .flatMap((f, string) => (f ? f.split(' ').map(x => [string, +x]) : []));
+      const notes = [...up, ...up.slice(0, -1).reverse()];
+      const all = up.map(n => n[1]);
+
+      return {
+        id: `${scale} ${position}`,
+        group: scale,
+        name: `${scale}, ${position ? `position ${position}` : 'open position'} (frets ${Math.min(...all)} to ${Math.max(...all)})`,
+        bpm: 80,
+        capo: 0,
+        tuning: STANDARD_TUNING,
+        strum: 0,
+        events: notes.map((n, t) => ({ t, n: [n] })), // one note a beat, up and back down
+        sections: [],
+        bars: Math.ceil(notes.length / 4),
+      };
+    });
+  })();
+
+  // just the chords and tab, to tell whether two sheets differ only in their words
+  const withoutWords = text =>
+    text
+      .split('\n')
+      .map(l => l.trim().replace(/ +/g, ' '))
+      .filter(l => !l || /^(?:\||\[|[A-Ge]\|)/.test(l))
+      .join('\n');
 
   Object.assign(pickedShapes, store.get('roads.shapes', {}));
 
   let songs = store
-    .get('roads.songs', [RED_RIVER_VALLEY])
+    .get('roads.songs', STARTER_SONGS)
     .filter(q => q && (typeof q.text === 'string' || Array.isArray(q.events)))
     .map(q =>
       Array.isArray(q.tuning) && q.tuning.length === 6 ? q : { ...q, tuning: STANDARD_TUNING }
     );
 
   if (!songs.length) {
-    songs = [RED_RIVER_VALLEY];
+    songs = [...STARTER_SONGS];
+  }
+
+  // Songs saved before 2027 have the first starter song without its words, and not the other three. Add them once.
+  if (store.get('roads.starters', 1) < 2) {
+    const plain = STARTER_SONGS[0];
+
+    for (const q of songs) {
+      if (q.text && q.name === plain.name && withoutWords(q.text) === withoutWords(plain.text)) {
+        q.text = plain.text;
+      }
+    }
+
+    songs.push(...STARTER_SONGS.filter(q => !songs.some(z => z.name === q.name)));
+
+    if (!store.get('roads.songs', []).length || store.set('roads.songs', songs)) {
+      store.set('roads.starters', 2);
+    }
   }
 
   for (const q of songs) {
@@ -77,7 +294,12 @@
     }
   }
 
-  let currentSong = Math.min(store.get('roads.song', 1), songs.length - 1);
+  // which list is showing, and where you are in it
+  let onScales = store.get('roads.onScales', false) === true;
+  const songList = () => (onScales ? SCALES : songs);
+  const lastOpen = () =>
+    Math.min(Math.max(0, +store.get(onScales ? 'roads.scale' : 'roads.song', 0) || 0), songList().length - 1);
+  let currentSong = lastOpen();
   let song;
   let allEvents = [];
   let songEvents = [];
@@ -114,6 +336,8 @@
   // ==========================================================================
   // What is happening right now
   // ==========================================================================
+
+  const STRING_NAMES = ['low E', 'A', 'D', 'G', 'B', 'high E'];
 
   // run state
   let isPlaying = false;
@@ -160,11 +384,18 @@
         .sort((a, b) => a[0] - b[0])
         .join('|')
     ] ||
-    (e.n.length === 1 ? NOTE_NAMES[(eventToMidi(e, song)[0] - (song.capo || 0)) % 12] : 'Notes');
+    (e.n.length === 1
+      ? noteNamesFor(song.tuning)[(eventToMidi(e, song)[0] - (song.capo || 0)) % 12]
+      : 'Notes');
 
-  const relativeToCapo = n => {
+  // What you heard, named the way the sheet would. Tuned down half a step, an E shape sounds like Eb but is still called E.
+  const asWritten = (n, isChord) => {
     const m = /^([A-G][#b]?)(m?)$/.exec(n || '');
-    return m ? NOTE_NAMES[(pitchClassOf(m[1]) - (song.capo || 0) + 12) % 12] + m[2] : n;
+
+    if (!m) return n;
+    const by = (song.capo || 0) + (isChord ? song.shift : 0);
+    const names = isChord ? NOTE_NAMES : noteNamesFor(song.tuning);
+    return names[(((pitchClassOf(m[1]) - by) % 12) + 12) % 12] + m[2];
   };
 
   // how long until event i is due, from the last chord you got right
@@ -192,36 +423,70 @@
   // Opening, adding and editing songs
   // ==========================================================================
 
+  // leave out notes on strings the tuning doesn't use
+  const usedNotes = (n, tuning) => n.filter(([string]) => tuning[string] != null);
+
   function buildSong(source) {
     const beats = meterOf(readRhythm(source.strum).time).beats;
+    const parsed = source.events
+      ? source
+      : parseText(source.text, { strum: source.strum || 0, use: source.use });
 
-    if (source.events) return { ...source, beats };
+    // Songs saved before the form filled in the tuning may still say Standard over a tab that says otherwise.
+    const tuning =
+      source.tuned || source.events || !isStandard(source.tuning)
+        ? source.tuning
+        : parsed.tabTuning || source.tuning;
 
-    const parsed = parseText(source.text, {
-      tuning: source.tuning,
-      strum: source.strum || 0,
-      use: source.use,
-    });
+    const steps = tuning.map((m, i) => (m == null ? null : m - STANDARD_TUNING[i])).filter(d => d != null);
+    const onStrings = list =>
+      tuning.includes(null)
+        ? list
+            .map(e => ({
+              ...e,
+              n: usedNotes(e.n, tuning),
+              ...(e.full && { full: usedNotes(e.full, tuning) }),
+            }))
+            .filter(e => e.n.length)
+        : list;
+    const events = onStrings(parsed.events);
+
     return {
       ...source,
       beats,
-      events: parsed.events,
-      mutes: parsed.mutes,
+      events,
+      mutes: onStrings(parsed.mutes || []),
       bars: parsed.bars,
       sections: parsed.sections,
-      tuning: parsed.kind !== 'chords' ? parsed.tuning : source.tuning,
+      // words go higher where a note has a slide, bend or other mark over it
+      lyrics: (parsed.lyrics || []).map(l => ({
+        ...l,
+        high: events.some(e => e.marks && Math.abs(e.t - l.t) < 0.05),
+      })),
+      tuning,
+      shift: steps.every(d => d === steps[0]) ? steps[0] : 0, // every string moved the same amount
     };
   }
 
   function openSong(index) {
     currentSong = index;
-    store.set('roads.song', index);
-    song = buildSong(songs[index]);
+    store.set(onScales ? 'roads.scale' : 'roads.song', index);
+    song = buildSong(songList()[index]);
     allEvents = song.events;
 
-    $('song').innerHTML = songs
-      .map((s, k) => `<option value="${k}">${escapeHtml(s.name)}</option>`)
-      .join('');
+    const option = (s, k) => `<option value="${k}">${escapeHtml(s.name)}</option>`;
+
+    $('song').innerHTML = onScales
+      ? [...new Set(SCALES.map(s => s.group))]
+          .map(
+            g =>
+              `<optgroup label="${g}">${SCALES.map((s, k) => (s.group === g ? option(s, k) : '')).join('')}</optgroup>`
+          )
+          .join('')
+      : songs.map(option).join('');
+    $('listname').textContent = onScales ? 'Scales' : 'Songs';
+    $('song').ariaLabel = onScales ? 'Scale' : 'Song';
+    $('edit').hidden = $('del').hidden = onScales;
     $('song').value = index;
     cancelDelete();
 
@@ -230,7 +495,7 @@
     $('to').value = $('to').max = $('from').max = song.bars || 1;
     fillPartPicker();
 
-    const s = songs[index];
+    const s = songList()[index];
 
     setStrumPattern(patternOf(s));
 
@@ -260,7 +525,8 @@
 
     $('bpm').value = 90;
     $('capo').value = 0;
-    $('tuning').selectedIndex = 0;
+    tuningPicked = false;
+    setFormTuning(STANDARD_TUNING);
     $('use').value = 'all';
     $('text').readOnly = false;
     $('usel').hidden = $('trackl').hidden = true;
@@ -268,6 +534,41 @@
     $('save').textContent = 'Save and play';
     $('clear').textContent = 'Clear';
     $('loadmsg').textContent = '';
+  }
+
+  // The tuning in the form. Like Strumming: pick one from the list, or change any string and it becomes "My own".
+  let formTuning = STANDARD_TUNING;
+  let tuningPicked = false; // chosen by hand, so a pasted sheet leaves it alone
+  let onNewTuning = () => {};
+
+  function setFormTuning(tuning, own) {
+    formTuning = tuning;
+    const key = tuning.join();
+    const known = [...$('tuning').options].some(o => o.value === key);
+
+    $('tuning').value = own || !known ? 'own' : key;
+    $('strings').hidden = $('tuning').value === STANDARD_TUNING.join();
+
+    // from 8 frets lower to 7 higher. Letters that come up twice say which is which
+    $('strings').innerHTML = tuning
+      .map((m, i) => {
+        const s = STANDARD_TUNING[i];
+        const names = noteNamesFor(tuning);
+        const pitches = Array.from({ length: 16 }, (_, k) => s - 8 + k);
+
+        if (m != null && !pitches.includes(m)) {
+          pitches.push(m);
+        }
+
+        return `<label>${STRING_NAMES[i][0].toUpperCase() + STRING_NAMES[i].slice(1)}<select data-s="${i}">${pitches
+          .map(p => {
+            const twice = pitches.some(q => q !== p && (q - p) % 12 === 0);
+            return `<option value="${p}"${p === m ? ' selected' : ''}>${names[p % 12]}${twice ? (p < s ? ', low' : ', high') : ''}</option>`;
+          })
+          .join('')}<option value=""${m == null ? ' selected' : ''}>Off</option></select></label>`;
+      })
+      .join('');
+    onNewTuning();
   }
 
   function editSong(index) {
@@ -278,11 +579,8 @@
     $('name').value = source.name;
     $('bpm').value = source.bpm;
     $('capo').value = source.capo || 0;
-    $('tuning').value = (source.tuning || STANDARD_TUNING).join();
-
-    if ($('tuning').selectedIndex < 0) {
-      $('tuning').selectedIndex = 0;
-    }
+    tuningPicked = true;
+    setFormTuning(buildSong(source).tuning);
 
     $('text').value = source.text || '(Loaded from a Guitar Pro file)';
     $('text').readOnly = !source.text;
@@ -568,7 +866,7 @@
   // at a faster speed always wins, and a faster pass can win with a slightly lower score, but not with a sloppy one.
   const passWorth = q => q.p * q.p * q.v;
   const passSetup = () => [$('from').value, $('to').value, $('mode').value, strumPattern].join('|');
-  const matchingPasses = () => (songs[currentSong].runs || []).filter(q => q.k === passSetup());
+  const matchingPasses = () => (songList()[currentSong].runs || []).filter(q => q.k === passSetup());
   const lateText = a => (a == null ? '' : Math.abs(a) < 0.095 ? 'on time' : timingText(a));
 
   const bestPass = l =>
@@ -695,6 +993,9 @@
     placeTop();
   }
 
+  const scaleRuns = () => Object.fromEntries(SCALES.filter(q => q.runs).map(q => [q.id, q.runs]));
+  const saveScaleRuns = () => store.set('roads.scaleRuns', scaleRuns());
+
   // each setup keeps two passes: the record and the latest one
   function savePass(percent, averageLate) {
     const old = matchingPasses();
@@ -708,12 +1009,20 @@
     };
     const pr = !record || passWorth(now) > passWorth(record);
 
-    songs[currentSong].runs = [
-      ...(songs[currentSong].runs || []).filter(q => q.k !== now.k),
+    const played = songList()[currentSong];
+
+    played.runs = [
+      ...(played.runs || []).filter(q => q.k !== now.k),
       ...(pr ? [] : [record]),
       now,
     ].slice(-200);
-    store.set('roads.songs', songs);
+
+    if (onScales) {
+      saveScaleRuns();
+    } else {
+      store.set('roads.songs', songs);
+    }
+
     showBest();
     return {
       now,
@@ -1440,8 +1749,8 @@
   function gradeEvent(index, ok, offset, judged, at) {
     judged = {
       ...judged,
-      name: relativeToCapo(judged.name),
-      lost: (judged.lost || []).map(relativeToCapo),
+      name: asWritten(judged.name, !!songEvents[index].c),
+      lost: (judged.lost || []).map(n => asWritten(n, !!songEvents[index].c)),
     };
     const it = songEvents[index].b
       ? `the ${stringName(songEvents[index].n[0][0])} string`
@@ -1594,11 +1903,21 @@
 
   // Match my guitar: hear each open string once, then listen relative to that instead of to standard pitch.
   let matchReadings = null;
-  const STRING_NAMES = ['low E', 'A', 'D', 'G', 'B', 'high E'];
-  const stringName = i =>
-    song.tuning.every((m, k) => m === STANDARD_TUNING[k])
-      ? STRING_NAMES[i]
-      : NOTE_NAMES[song.tuning[i] % 12] + ` (string ${6 - i})`;
+  const stringName = i => STRING_NAMES[i];
+  const letterOf = m => noteNamesFor(song.tuning)[m % 12];
+  // "low E string, tune to D"
+  const tuneTo = i =>
+    song.tuning[i] === STANDARD_TUNING[i] ? '' : `, tune to ${letterOf(song.tuning[i])}`;
+  const usedStrings = () => [0, 1, 2, 3, 4, 5].filter(i => song.tuning[i] != null);
+  const capital = t => t[0].toUpperCase() + t.slice(1);
+
+  // "Drop D tuning. ", or the letters for a tuning without a name
+  function tuningText() {
+    if (isStandard(song.tuning)) return '';
+    const known = [...$('tuning').options].find(o => o.value === song.tuning.join());
+    return `${known ? known.text : song.tuning.map(m => (m == null ? '×' : letterOf(m))).join(' ')} tuning. `;
+  }
+
   const centsText = c => `${Math.abs(Math.round(c * 100))} cents ${c > 0 ? 'sharp' : 'flat'}`;
 
   const middleValue = v => {
@@ -1606,33 +1925,34 @@
     return (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2;
   };
 
-  const askForPluck = () => `Pluck one string${song.capo ? ', with the capo off' : ''}`;
+  const askForPluck = () => `${tuningText()}Pluck one string${song.capo ? ', with the capo off' : ''}`;
 
   const askForString = () =>
     ($('tuneout').textContent =
-      `${matchReadings.length + 1} of 6: pluck the ${stringName(matchReadings.length)} string${song.capo && !matchReadings.length ? `, with the capo on fret ${song.capo}` : ''}`);
+      `${matchReadings.length + 1} of ${usedStrings().length}: pluck the ${stringName(usedStrings()[matchReadings.length])} string${song.capo && !matchReadings.length ? `, with the capo on fret ${song.capo}` : ''}`);
 
   function readMatchString(pitchNow) {
     const index = matchReadings.length;
+    const used = usedStrings();
     const cp = song.capo || 0;
-    const w = k => song.tuning[k] + cp;
+    const w = k => song.tuning[used[k]] + cp;
     const b = index ? middleValue(matchReadings) : 0;
     const d = pitchNow - w(index) - b;
 
     if (Math.abs(d) > (index ? 1.6 : 3.4)) {
       if (index && Math.abs(pitchNow - w(index - 1) - matchReadings[index - 1]) < 0.6) return;
       $('tuneout').textContent =
-        `That's too far from the ${stringName(index)} string. Try it again${song.capo ? ', and check the capo' : ''}.`;
+        `That's too far from ${letterOf(song.tuning[used[index]])} for the ${stringName(used[index])} string. Try it again${song.capo ? ', and check the capo' : ''}.`;
       recentPitches = [];
       return;
     }
 
     matchReadings.push(pitchNow - w(index));
     recentPitches = [];
-    if (matchReadings.length < 6) return askForString();
+    if (matchReadings.length < used.length) return askForString();
 
     const m = middleValue(matchReadings);
-    const off = matchReadings.map((x, k) => [x - m, k]).filter(x => Math.abs(x[0]) > 0.2);
+    const off = matchReadings.map((x, k) => [x - m, used[k]]).filter(x => Math.abs(x[0]) > 0.2);
 
     matchReadings = null;
     tuningOffset = Math.abs(m) < 0.03 ? 0 : m;
@@ -1676,20 +1996,36 @@
     const p = v[7] - tuningOffset;
 
     // Always the open strings, even when the song uses a capo: people tune with the capo off.
-    const s = song.tuning.map((m, i) => [Math.abs(p - m), i]).sort((a, b) => a[0] - b[0])[0];
+    const strings = usedStrings();
+    const gap = i => Math.abs(p - song.tuning[i]);
+    const near = strings.reduce((a, b) => (gap(b) < gap(a) ? b : a));
+    let at = strings.filter(i => song.tuning[i] === song.tuning[near]);
 
-    if (s[0] > 2.5) return;
+    if (gap(near) > 2.5) {
+      // a string still on its way from the usual tuning to this one
+      at = strings
+        .filter(i => {
+          const ends = [song.tuning[i], STANDARD_TUNING[i]];
+          return p > Math.min(...ends) - 0.6 && p < Math.max(...ends) + 0.6;
+        })
+        .sort((a, b) => Math.abs(p - STANDARD_TUNING[a]) - Math.abs(p - STANDARD_TUNING[b]))
+        .slice(0, 1);
 
-    const c = Math.round((p - song.tuning[s[1]]) * 100);
-    const nm = ['Low E', 'A', 'D', 'G', 'B', 'High E'][s[1]];
-    const std = song.tuning.every((m, i) => m === STANDARD_TUNING[i]);
+      if (!at.length) return;
+    }
+
+    const c = Math.round((p - song.tuning[at[0]]) * 100);
+    const names = at.map(stringName);
+    const last = names.pop();
+    const which = names.length ? `${names.join(', ')} or ${last}` : last;
+    const far =
+      Math.abs(c) > 150
+        ? `about ${Math.round(Math.abs(c) / 100)} notes too ${c > 0 ? 'high' : 'low'}`
+        : `${Math.abs(c)} cents ${c > 0 ? 'sharp' : 'flat'}`;
 
     $('tuneout').textContent =
-      (std ? nm : NOTE_NAMES[song.tuning[s[1]] % 12]) +
-      ' string: ' +
-      (Math.abs(c) < 6
-        ? 'in tune'
-        : `${Math.abs(c)} cents ${c > 0 ? 'sharp, loosen' : 'flat, tighten'}`);
+      `${capital(which)} string${at.map(tuneTo).find(Boolean) || ''}: ` +
+      (Math.abs(c) < 6 ? 'in tune' : `${far}, ${c > 0 ? 'loosen' : 'tighten'}`);
   }
 
   const repeatedStrumOk = p =>
@@ -1697,16 +2033,38 @@
     (p.tk.near >= 2 ||
       (isSameChordAgain(p.i) &&
         !!p.tk.best &&
-        (p.tk.best.c > 0.6 || relativeToCapo(p.tk.best.name) === songEvents[p.i].c)));
+        (p.tk.best.c > 0.6 || asWritten(p.tk.best.name, true) === songEvents[p.i].c)));
 
   // ==========================================================================
   // Mic delay test
   // ==========================================================================
 
-  // Four clicks to listen to, then eight to strum along with. The delay is how late the strums usually arrive.
+  // Four clicks to stay quiet for, then eight to strum along with. The delay is how late the strums usually arrive.
+  // A phone often hears its own clicks, or feels them through its case. The quiet part shows how loud that is, and only
+  // louder sounds count as strums. If no strums come through, the clicks it heard give the delay instead.
   let delayTest = null;
   const DELAY_TEST_BEAT = 2 / 3;
   const showDelayMessage = t => ($('latm').textContent = t);
+
+  // the clicks are high, 3500 and 4200 Hz, where a quiet room has very little sound
+  function listenForClicks(now) {
+    if (now > delayTest.c[3] + 0.55) return;
+    analyser.getFloatTimeDomainData(sampleBuffer);
+    const spectrum = fftMag(sampleBuffer.subarray(8192 - 1024, 8192), 1024);
+    const bin = audioContext.sampleRate / 1024;
+    let level = 0;
+
+    for (let i = Math.floor(3200 / bin); i < 4500 / bin; i++) {
+      level += spectrum[i];
+    }
+
+    if (now < delayTest.c[0]) {
+      delayTest.hush.push(level);
+      delayTest.clickGate = Math.max(0.002, Math.max(...delayTest.hush.slice(3)) * 2.5);
+    } else if (level > delayTest.clickGate && now - (delayTest.heard.at(-1) || 0) > 0.3) {
+      delayTest.heard.push(now);
+    }
+  }
 
   function measureDelay(clicks, on) {
     const delays = clicks
@@ -1714,7 +2072,7 @@
         let b = null;
         for (const t of on) {
           const x = t - c;
-          if (x > -0.12 && x < 0.5 && (b == null || x < b)) {
+          if (x > -0.05 && x < 0.6 && (b == null || x < b)) {
             b = x;
           }
         }
@@ -1724,10 +2082,11 @@
       .filter(x => x != null)
       .sort((a, b) => a - b);
 
-    if (delays.length < 5)
+    if (delays.length < Math.min(5, clicks.length)) {
       return {
         few: true,
       };
+    }
 
     const m = (delays[(delays.length - 1) >> 1] + delays[delays.length >> 1]) / 2;
     const k = delays.filter(x => Math.abs(x - m) < 0.06);
@@ -1753,6 +2112,7 @@
 
     delayTest = null;
     $('latb').textContent = 'Test';
+    $('latn').textContent = '';
     showDelayMessage(t);
   }
 
@@ -1773,67 +2133,102 @@
       showMessage('Paused', 'Press Resume to go on.');
     }
 
-    const t0 = startAudio().currentTime + 0.8;
-    const c = Array.from(
-      {
-        length: 12,
-      },
-      (_, i) => t0 + i * DELAY_TEST_BEAT
-    );
+    // a phone can keep the sound switched off for a moment, and then there would be no clicks
+    await Promise.race([startAudio().resume(), new Promise(ok => setTimeout(ok, 1000))]);
+
+    if (audioContext.state !== 'running') {
+      return showDelayMessage('The sound didn’t start. Press Test again.');
+    }
+
+    if (delayTest) return;
+
+    const t0 = audioContext.currentTime + 1;
+    const c = Array.from({ length: 12 }, (_, i) => t0 + i * DELAY_TEST_BEAT);
 
     delayTest = {
       c,
       on: [],
-      n: -1,
+      quiet: [],
+      hush: [],
+      heard: [],
+      clickGate: 9,
+      loud: 0,
+      early: 0,
+      gate: 0.012,
       osc: c.map((t, i) => playClick(i % 4 === 0, t)),
     };
     $('latb').textContent = 'Stop';
-    showDelayMessage('Just listen to the first four clicks.');
+    showDelayMessage('Just listen for the first bar, four clicks. Start strumming the open strings on the fifth click, the higher one.');
+
+    const finishTest = ms => {
+      const v = Math.min(400, Math.max(0, ms));
+
+      $('lat').value = v;
+      saveSettings();
+      stopDelayTest(`Done. Your mic delay is set to ${v} ms.`);
+    };
+
+    let shown = 0;
+    let checked = false;
 
     delayTest.id = setInterval(() => {
       const n = audioContext.currentTime;
-      const k = c.filter(t => t <= n + 0.05).length;
+      // a phone plays sound late, so the words wait for the click you hear
+      const heardBy = n - Math.min(0.3, audioContext.outputLatency || 0);
+      const k = c.filter(t => t <= heardBy).length;
 
-      if (k !== delayTest.n) {
-        delayTest.n = k;
-        if (k === 3) {
-          showDelayMessage('Next click, start strumming the open strings, once per click.');
+      if (k > 4 && shown <= 4) {
+        showDelayMessage('Strum the open strings, once per click.');
+      }
+
+      if (k !== shown) {
+        shown = k;
+        $('latn').textContent = k <= 4 ? `Listen: ${k} of 4` : `Strum: ${k - 4} of 8`;
+      }
+
+      // the fourth click is over: get ready
+      if (k === 4 && heardBy > c[3] + 0.2) {
+        $('latn').textContent = 'Strum on the next click';
+      }
+
+      if (!checked && n > c[3] + 0.55) {
+        checked = true;
+        if (delayTest.early > 1) {
+          delayTest.gate = Math.max(delayTest.gate, delayTest.loud * 1.3);
         }
       }
 
       if (n < c[11] + 0.6) return;
-      const early = c
-        .slice(0, 4)
-        .filter(x => delayTest.on.some(t => t - x > -0.1 && t - x < DELAY_TEST_BEAT - 0.15)).length;
       const r = measureDelay(
         c.slice(4),
         delayTest.on.filter(t => t > c[4] - 0.12)
       );
 
-      if (early > 2) {
-        return stopDelayTest(
-          'It heard sound during the first four clicks. Wait for those to finish before you strum. If you did wait, turn your speakers down or use headphones.'
-        );
-      }
-
       if (r.few) {
+        const heard = c
+          .slice(0, 4)
+          .map(x => delayTest.heard.map(t => t - x).find(d => d > 0 && d < 0.5))
+          .filter(Boolean)
+          .sort((x, y) => x - y);
+
+        // four evenly timed sounds: that's the speaker
+        if (heard.length === 4 && heard[3] - heard[0] < 0.035) {
+          return finishTest(Math.round(median(heard) * 200) * 5);
+        }
+
         return stopDelayTest(
-          'It didn’t hear enough strums. Strum a little louder, once per click, and try again.'
+          'It didn’t hear enough strums. Get closer to the mic or strum louder, once per click, and try again.'
         );
       }
 
       if (r.loose) {
         return stopDelayTest(
-          'Your strums weren’t steady enough to measure. Try again, right along with the clicks.'
+          'Your strums weren’t steady enough to measure. Try again, right along with the count.'
         );
       }
 
-      const v = Math.min(400, Math.max(0, r.ms));
-
-      $('lat').value = v;
-      saveSettings();
-      stopDelayTest(`Done. Your mic delay is set to ${v} ms.`);
-    }, 40);
+      finishTest(r.ms);
+    }, 30);
   };
 
   // Fast strums on a held chord come too close together to study each one, so hearing the strum is enough.
@@ -1857,7 +2252,7 @@
     const hit = onsetDetector.push(
       fastBuffer,
       now,
-      0.012,
+      delayTest ? delayTest.gate : 0.012,
       isPlaying &&
         songEvents[eventIndex] &&
         (isSameChordAgain(eventIndex) ||
@@ -1871,7 +2266,16 @@
     $('meter').firstChild.style.width = Math.min(100, onsetDetector.level * 120) + '%';
 
     if (delayTest) {
-      if (hit) {
+      listenForClicks(now);
+
+      // before the first click, learn how loud the room is, so mic hiss doesn't count as a strum
+      if (now < delayTest.c[0]) {
+        delayTest.quiet.push(onsetDetector.level);
+        delayTest.gate = Math.max(0.006, median(delayTest.quiet) * 2.2);
+      } else if (now < delayTest.c[3] + 0.55) {
+        delayTest.loud = Math.max(delayTest.loud, onsetDetector.level);
+        delayTest.early += hit;
+      } else if (hit) {
         delayTest.on.push(now);
       }
 
@@ -1890,14 +2294,14 @@
     const refOf = e =>
       e.c
         ? {
-            open: song.tuning.map(m => m + cp),
+            open: usedStrings().map(i => song.tuning[i] + cp),
             alts: [
               eventToMidi(e, song),
               ...(ALTERNATIVES[e.c]
                 ? [OPEN_CHORDS[e.c], ...ALTERNATIVES[e.c]].map(k =>
                     parseFrets(k)
                       .map((f, q) => [f, q])
-                      .filter(x => x[0] >= 0)
+                      .filter(x => x[0] >= 0 && song.tuning[x[1]] != null)
                       .map(([f, q]) => song.tuning[q] + cp + f)
                   )
                 : []),
@@ -2036,7 +2440,7 @@
           (!r.ok &&
             d != null &&
             p.on < d &&
-            (!p.tk.one || relativeToCapo(r.j.name) === eventLabel(songEvents[p.i - 1])))
+            (!p.tk.one || asWritten(r.j.name) === eventLabel(songEvents[p.i - 1])))
         ) {
           return;
         }
@@ -2111,6 +2515,11 @@
         const n = audioContext.currentTime;
 
         songPosition = (n - startTime) * beatsPerSecond();
+
+        if ($('say1').textContent === 'Count in' && songPosition >= songEvents[0].t) {
+          showMessage(micStream ? 'Go' : 'Mic is off', micStream ? '' : 'Turn it on to get a score.');
+        }
+
         const b = Math.floor(songPosition + 0.02);
 
         if (b > lastClick) {
@@ -2413,6 +2822,52 @@
     ctx.restore();
   }
 
+  // Words ride above the notes they start on. Once they cross the line they wait just under it, so you can still read
+  // them while you sing, until the next ones arrive.
+  function drawLyrics(project, half, hitLine) {
+    const lines = (isDrill() ? [] : song.lyrics || []).filter(
+      l => l.t > firstBeat() - 0.01 && l.t < lastBeat() - 0.01
+    );
+    const R = Math.min(24, half * 0.13);
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+
+    for (let i = lines.length - 1; i >= 0; i--) {
+      const l = lines[i];
+      const d = l.t - songPosition;
+      const next = lines[i + 1] ? lines[i + 1].t - songPosition : 99;
+
+      if (d > 14 || d < -1.5 * barBeats() || next < 0.15) continue;
+      const p = project(Math.max(0, d));
+      const size = Math.max(15, Math.min(27, half * 0.125)) * p.s;
+
+      if (size < 8) continue;
+      const above = p.y - R * p.s * (l.high ? 2.6 : 1.45) - size * 0.55;
+      const below = Math.min(viewHeight - 30 - size * 0.55, hitLine + R * 1.1 + size * 0.55);
+      const u = Math.min(1, Math.max(0, -d / 0.3));
+
+      ctx.globalAlpha = Math.min(1, (14 - d) / 4);
+      ctx.font = `800 ${size}px Overpass,sans-serif`;
+      const wide = ctx.measureText(l.x).width;
+      const fit = Math.min(1, Math.min(viewWidth - 20, half * 2.3) * Math.max(p.s, 0.3) / wide);
+
+      ctx.save();
+      ctx.translate(viewWidth / 2, above + (below - above) * u);
+      ctx.scale(fit, fit);
+      ctx.lineWidth = Math.max(3, size * 0.28);
+      ctx.strokeStyle = '#1d1626';
+      ctx.strokeText(l.x, 0, 0);
+      ctx.fillStyle = '#fff1e4';
+      ctx.fillText(l.x, 0, 0);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
   function drawFrame() {
     if (!viewWidth) return;
     const theme = {
@@ -2692,6 +3147,8 @@
       ctx.globalAlpha = 1;
     }
 
+    drawLyrics(project, half, hitLine);
+
     hitFlashes = hitFlashes.filter(f => now - f.at < 420);
 
     for (const f of hitFlashes) {
@@ -2754,7 +3211,7 @@
     ctx.strokeStyle = '#1d1626';
     ctx.fillStyle = '#fff1e4';
     song.tuning.forEach((m, l) => {
-      const n = NOTE_NAMES[m % 12];
+      const n = m == null ? '×' : letterOf(m); // × is a string this tuning leaves off
       const x = laneX(l, (viewHeight - 10 - horizon) / (hitLine - horizon));
       ctx.strokeText(n, x, viewHeight - 10);
       ctx.fillText(n, x, viewHeight - 10);
@@ -2831,9 +3288,12 @@
     pickedShapes[nm] = a[(k + 1) % a.length];
     store.set('roads.shapes', pickedShapes);
 
-    const n = parseFrets(pickedShapes[nm])
-      .map((f, s) => [s, f])
-      .filter(x => x[1] >= 0);
+    const n = usedNotes(
+      parseFrets(pickedShapes[nm])
+        .map((f, s) => [s, f])
+        .filter(x => x[1] >= 0),
+      song.tuning
+    );
 
     for (const x of allEvents) {
       if (x.c === nm) {
@@ -3061,6 +3521,7 @@
   };
 
   setFormPattern('0'); // fill in the Strumming list
+  setFormTuning(STANDARD_TUNING);
 
   for (const k of ['dA', 'dB']) {
     $(k).onchange = () => {
@@ -3098,6 +3559,30 @@
     if (time === '4/4' && spots === 8) return 'D-DU-UDU';
     const each = spots / meterOf(time).beats;
     return ('D' + '-'.repeat(each - 1)).repeat(spots / each);
+  };
+
+  $('tuning').onchange = e => {
+    const own = e.target.value === 'own';
+
+    tuningPicked = true;
+    setFormTuning(own ? formTuning : e.target.value.split(',').map(Number), own);
+  };
+
+  $('strings').onchange = e => {
+    const string = e.target.dataset.s;
+    const next = [...$('strings').querySelectorAll('select')].map(x =>
+      x.value ? +x.value : null
+    );
+
+    // at least one string has to stay on
+    if (next.some(m => m != null)) {
+      tuningPicked = true;
+      setFormTuning(next, isStandard(next));
+    } else {
+      setFormTuning(formTuning, true);
+    }
+
+    $('strings').querySelector(`[data-s="${string}"]`).focus();
   };
 
   $('strum').onchange = e => {
@@ -3176,6 +3661,20 @@
 
   $('from').onchange = $('to').onchange = reset;
   $('song').onchange = e => openSong(+e.target.value);
+
+  function showList(scales) {
+    onScales = scales;
+    store.set('roads.onScales', scales);
+  }
+
+  $('swap').onclick = () => {
+    if (isPlaying) {
+      pausePlaying();
+    }
+
+    showList(!onScales);
+    openSong(lastOpen());
+  };
 
   document.addEventListener('pointerdown', e => {
     if (e.target !== $('del')) {
@@ -3293,33 +3792,22 @@
     openSong(currentSong);
   }
 
-  function cleanSong(raw) {
-    raw = asObject(raw);
-    const int = (v, a, b, d) =>
-      Number.isFinite(+v) && v != null ? Math.min(b, Math.max(a, Math.round(+v))) : d;
-    const sec = l =>
-      (Array.isArray(l) ? l : [])
-        .slice(0, 200)
-        .filter(y => y && isFinite(y.t))
-        .map(y => ({
-          t: +y.t,
-          name: String(y.name).slice(0, 60),
-        }));
+  // the same song or scale on two devices: keep each setup's record and latest pass
+  function mergeRuns(z, runs) {
+    const seen = new Set((z.runs || []).map(y => y.d));
+    z.runs = [...(z.runs || []), ...runs.filter(y => !seen.has(y.d))].sort(
+      (a, b) => a.d - b.d
+    );
+    z.runs = z.runs
+      .filter((y, i, l) => {
+        const m = l.filter(v => v.k === y.k);
+        return y === m.at(-1) || y === bestPass(m);
+      })
+      .slice(-200);
+  }
 
-    const clean = {
-      name: String(raw.name || 'Untitled song').slice(0, 60),
-      bpm: int(raw.bpm, 30, 260, 90),
-      capo: int(raw.capo, 0, 11, 0),
-      strum: (q => (q === '0' ? 0 : q))(writeRhythm(readRhythm(raw.strum))),
-      tuning:
-        Array.isArray(raw.tuning) &&
-        raw.tuning.length === 6 &&
-        raw.tuning.every(m => Number.isInteger(m) && m > 20 && m < 90)
-          ? raw.tuning
-          : STANDARD_TUNING,
-    };
-
-    const rn = (Array.isArray(raw.runs) ? raw.runs : [])
+  const cleanRuns = list =>
+    (Array.isArray(list) ? list : [])
       .filter(
         z =>
           z &&
@@ -3342,6 +3830,39 @@
         a: Number.isFinite(z.a) ? z.a : null,
         d: z.d,
       }));
+
+  function cleanSong(raw) {
+    raw = asObject(raw);
+    const int = (v, a, b, d) =>
+      Number.isFinite(+v) && v != null ? Math.min(b, Math.max(a, Math.round(+v))) : d;
+    const sec = l =>
+      (Array.isArray(l) ? l : [])
+        .slice(0, 200)
+        .filter(y => y && isFinite(y.t))
+        .map(y => ({
+          t: +y.t,
+          name: String(y.name).slice(0, 60),
+        }));
+
+    const clean = {
+      name: String(raw.name || 'Untitled song').slice(0, 60),
+      bpm: int(raw.bpm, 30, 260, 90),
+      capo: int(raw.capo, 0, 11, 0),
+      strum: (q => (q === '0' ? 0 : q))(writeRhythm(readRhythm(raw.strum))),
+      tuning:
+        Array.isArray(raw.tuning) &&
+        raw.tuning.length === 6 &&
+        raw.tuning.some(m => m != null) &&
+        raw.tuning.every(m => m === null || (Number.isInteger(m) && m > 20 && m < 90))
+          ? raw.tuning
+          : STANDARD_TUNING,
+    };
+
+    if (raw.tuned) {
+      clean.tuned = 1;
+    }
+
+    const rn = cleanRuns(raw.runs);
 
     if (rn.length) {
       clean.runs = rn;
@@ -3398,6 +3919,7 @@
       v: 1,
       settings: settingsBackup(),
       songs,
+      scales: scaleRuns(),
       best: store.get('roads.drillBest', {}),
       got: earnedSongs,
     });
@@ -3434,7 +3956,7 @@
     }
 
     const old = songs.length;
-    const starter = q => q.name === RED_RIVER_VALLEY.name;
+    const starter = q => STARTER_SONGS.some(z => z.name === q.name);
     const same = (a, b) =>
       a.name === b.name &&
       (a.text || JSON.stringify(a.events)) === (b.text || JSON.stringify(b.events));
@@ -3448,16 +3970,7 @@
     for (const q of good) {
       const z = songs.find(z => same(z, q));
       if (z && q.runs) {
-        const seen = new Set((z.runs || []).map(y => y.d));
-        z.runs = [...(z.runs || []), ...q.runs.filter(y => !seen.has(y.d))].sort(
-          (a, b) => a.d - b.d
-        );
-        z.runs = z.runs
-          .filter((y, i, l) => {
-            const m = l.filter(v => v.k === y.k);
-            return y === m.at(-1) || y === bestPass(m);
-          })
-          .slice(-200);
+        mergeRuns(z, q.runs);
       }
     }
 
@@ -3472,6 +3985,15 @@
     }
 
     store.set('roads.drillBest', h);
+
+    for (const q of SCALES) {
+      const runs = cleanRuns(asObject(d.scales)[q.id]);
+      if (runs.length) {
+        mergeRuns(q, runs);
+      }
+    }
+
+    saveScaleRuns();
     const gd = asObject(d.got);
 
     earnedSongs = {
@@ -3483,6 +4005,7 @@
     restoreBackup(d.settings);
 
     if (add.length && songs.slice(0, old).every(starter)) {
+      onScales = false;
       openSong(old);
     }
 
@@ -3573,11 +4096,21 @@
     }
 
     $('hitry').textContent = 'Close';
-    $('hiriver').hidden = !songs.some(q => q.name === RED_RIVER_VALLEY.name);
+    showModeChoice();
+    $('hiriver').hidden = !songs.some(q => q.name === STARTER_SONGS[0].name);
     $('hi').showModal();
   };
 
   $('hitry').onclick = () => $('hi').close();
+
+  // the same choice as Mode in Settings
+  const modeChoices = [...document.querySelectorAll('#modes input')];
+  const showModeChoice = () => modeChoices.forEach(x => (x.checked = x.value === $('mode').value));
+
+  $('modes').onchange = e => {
+    $('mode').value = e.target.value;
+    $('mode').dispatchEvent(new Event('input'));
+  };
 
   $('hiadd').onclick = () => {
     $('hi').close();
@@ -3632,6 +4165,10 @@
       $('bpm').value = parsed.bpm;
     }
 
+    if (!tuningPicked) {
+      setFormTuning(parsed.askedTuning || STANDARD_TUNING);
+    }
+
     const sp = parsed.events.some(e => e.d) ? findStrumPattern(text) : '';
 
     if (sp !== foundPattern) {
@@ -3646,6 +4183,12 @@
     $('loadmsg').textContent = text.trim()
       ? parsed.events.length
         ? `Found ${parsed.events.length} ${parsed.kind === 'chords' ? 'chords' : parsed.kind === 'tab' ? 'notes' : 'notes and chords'} over ${parsed.bars} bars.` +
+          (parsed.lyrics.length ? ' The words will show too.' : '') +
+          (parsed.askedTuning &&
+          !isStandard(parsed.askedTuning) &&
+          parsed.askedTuning.join() === formTuning.join()
+            ? ' Tuning is filled in from the sheet.'
+            : '') +
           (parsed.cut ? ' It’s too long to use all of it, so the rest was left out.' : '') +
           (sl.length ? ` Shown as a simpler shape: ${sl.join(', ')}.` : '') +
           (sp === '?'
@@ -3868,7 +4411,7 @@
     $('aAdd').onclick = () => addChord(anyName());
 
     // the fretboard for single notes
-    const tun = () => $('tuning').value.split(',').map(Number);
+    const tun = () => formTuning.map((m, i) => m ?? STANDARD_TUNING[i]);
 
     function board() {
       const t = tun();
@@ -3880,27 +4423,32 @@
           (_, f) => `<span class="${[3, 5, 7, 9, 12].includes(f) ? 'on' : ''}">${f}</span>`
         ).join('')}</div>` +
         [5, 4, 3, 2, 1, 0]
+          .filter(s => formTuning[s] != null)
           .map(
-            s =>
+            (s, row) =>
               `<div><span aria-hidden="true">${ROOT_NAMES[t[s] % 12]}</span>${Array.from(
                 {
                   length: 13,
                 },
                 (_, f) => {
                   const n = ROOT_NAMES[(t[s] + f) % 12];
-                  return `<button type="button" data-s="${s}" data-f="${f}" tabindex="${s === 5 && !f ? 0 : -1}" class="${n[1] ? '' : 'nat'}" aria-label="String ${6 - s}, ${f ? 'fret ' + f : 'open'}, ${n}">${n}</button>`;
+                  return `<button type="button" data-s="${s}" data-f="${f}" tabindex="${!row && !f ? 0 : -1}" class="${n[1] ? '' : 'nat'}" aria-label="String ${6 - s}, ${f ? 'fret ' + f : 'open'}, ${n}">${n}</button>`;
                 }
               ).join('')}</div>`
           )
           .join('');
     }
 
-    $('tuning').addEventListener('change', () => {
+    let boardTuning = formTuning.join();
+
+    onNewTuning = () => {
+      if (boardTuning === formTuning.join()) return;
+      boardTuning = formTuning.join();
       roll = null;
       if (!$('notes').hidden) {
         board();
       }
-    });
+    };
 
     $('fb').onkeydown = e => {
       const b = e.target.closest('button');
@@ -4018,17 +4566,18 @@
       bpm: num('bpm', 30, 260, 90),
       capo: num('capo', 0, 11, 0),
       strum: formPattern === '0' ? 0 : formPattern,
-      tuning: $('tuning').value.split(',').map(Number),
+      tuning: formTuning,
+      tuned: 1,
     };
 
     if (guitarProScore) {
-      Object.assign(s, takeTrack(+$('track').value));
+      Object.assign(s, takeTrack(+$('track').value), { tuning: formTuning });
       s.bpm = Math.min(
         260,
         Math.max(30, Math.round(s.bpm / meterOf(readRhythm(s.strum).time).quarters))
       );
     } else if ($('text').readOnly) {
-      for (const k of ['events', 'sections', 'bars', 'tuning']) {
+      for (const k of ['events', 'sections', 'bars']) {
         s[k] = songs[editingIndex][k];
       }
     } else {
@@ -4042,6 +4591,11 @@
         return ($('loadmsg').textContent =
           'No tab or chords found. A tab needs its six string lines together.');
       }
+    }
+
+    if (!buildSong(s).events.length) {
+      return ($('loadmsg').textContent =
+        'All of its notes are on strings that are turned off. Turn one back on under Tuning.');
     }
 
     const before = [...songs];
@@ -4065,6 +4619,7 @@
     }
 
     clearForm();
+    showList(false);
     openSong(at);
     showBriefly('loadmsg', `Saved ${s.name}.`);
     scrollTo({
@@ -4086,7 +4641,7 @@
     songs.splice(currentSong, 1);
 
     if (!songs.length) {
-      songs = [RED_RIVER_VALLEY];
+      songs = [...STARTER_SONGS];
     }
 
     store.set('roads.songs', songs);
@@ -4664,6 +5219,11 @@
         )
         .join('');
       $('trackl').hidden = false;
+      $('track').onchange = () => {
+        tuningPicked = true;
+        setFormTuning([...s.tracks[+$('track').value].staves[0].tuning].reverse());
+      };
+      $('track').onchange();
       $('bpm').value = Math.round(s.tempo);
       $('capo').value = ok[0][0].staves[0].capo || 0;
       $('text').value = '(Loaded from a Guitar Pro file)';
@@ -4787,6 +5347,13 @@
     }
   }
 
+  for (const q of SCALES) {
+    const runs = cleanRuns(asObject(store.get('roads.scaleRuns', {}))[q.id]);
+    if (runs.length) {
+      q.runs = runs;
+    }
+  }
+
   updateRoadPicker();
   setRoad(store.get('roads.road', 'original'));
   saveSettings();
@@ -4799,6 +5366,7 @@
 
   if (!store.get('roads.welcomed', 0)) {
     store.set('roads.welcomed', 1);
+    showModeChoice();
     $('hi').showModal();
   }
 }

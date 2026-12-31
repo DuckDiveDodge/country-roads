@@ -188,39 +188,38 @@
           <p id="micmsg" role="alert"></p>
           <div id="set" hidden>
             <fieldset>
-              <legend>
-                How it plays<button
+              <legend>How it plays</legend>
+              <div class="lab">
+                <label for="mode">Mode</label
+                ><button
                   type="button"
                   class="q"
                   aria-expanded="false"
                   aria-controls="t1"
-                  aria-label="Explain how it plays"
+                  aria-label="Explain the modes"
                 >
-                  ?
-                </button>
-              </legend>
+                  ?</button
+                ><select id="mode">
+                  <option value="time">Hero</option>
+                  <option value="wait">Learning</option>
+                  <option value="drill">Chord drill, 1 minute</option>
+                </select>
+              </div>
               <div class="tip" id="t1" hidden>
-                <p>
-                  <strong>Learning:</strong> the road stops at each note or chord until you play it
-                  right.
-                </p>
                 <p>
                   <strong>Hero:</strong> the road keeps rolling at the song’s speed, and anything
                   you skip counts as a miss.
+                </p>
+                <p>
+                  <strong>Learning:</strong> the road stops at each note or chord until you play it
+                  right.
                 </p>
                 <p>
                   <strong>Chord drill:</strong> switch between two chords for one minute and see how
                   many clean changes you get.
                 </p>
               </div>
-              <label
-                >Mode
-                <select id="mode">
-                  <option value="wait">Learning</option>
-                  <option value="time">Hero</option>
-                  <option value="drill">Chord drill, 1 minute</option>
-                </select></label
-              ><span id="drill" class="row" hidden
+              <span id="drill" class="row" hidden
                 ><label
                   >Switch
                   <select id="dA" aria-label="First chord"></select></label
@@ -281,12 +280,6 @@
                   chord. Picky catches lighter buzzing. Turn it off for electric guitar with
                   distortion.
                 </p>
-                <p>
-                  <strong>Mic delay:</strong> how long your sound takes to reach the app. Press Test
-                  to measure it: listen to four clicks, then strum the open strings along with the
-                  next eight. You can also move it by hand. If it says you’re behind when you’re on
-                  the beat, move it up. If it says ahead, move it down.
-                </p>
               </div>
               <label
                 >Input
@@ -303,13 +296,40 @@
                 </select></label
               >
               <div id="latr">
-                <label
-                  >Mic delay
-                  <input type="range" id="lat" min="0" max="400" step="5" value="60" /><output
-                    id="lato"
-                  ></output></label
+                <span class="lab"
+                  ><label for="lat">Mic delay</label
+                  ><button
+                    type="button"
+                    class="q"
+                    aria-expanded="false"
+                    aria-controls="t7"
+                    aria-label="Explain mic delay"
+                  >
+                    ?</button
+                  ></span
+                ><input type="range" id="lat" min="0" max="400" step="5" value="60" /><output
+                  id="lato"
+                ></output
                 ><button type="button" id="latb">Test</button>
               </div>
+              <div class="tip" id="t7" hidden>
+                <p>
+                  <strong>Mic delay</strong> is how long your sound takes to reach the app. Usually
+                  it’s around 60 ms on a computer and around 270 ms on a phone. If you’re not sure,
+                  start there.
+                </p>
+                <p>
+                  <strong>Test</strong> measures yours. You’ll hear one bar of four clicks. Just
+                  listen to those. Start strumming the open strings on the fifth click, which is a
+                  little higher, and strum once per click for eight clicks. Set a phone down on
+                  something solid first.
+                </p>
+                <p>
+                  You can also move it by hand. If it says you’re behind when you’re on the beat,
+                  move it up. If it says ahead, move it down.
+                </p>
+              </div>
+              <strong id="latn" aria-hidden="true"></strong>
               <p id="latm" role="status"></p>
             </fieldset>
           </div>
@@ -317,15 +337,39 @@
       </section>
       <section id="load" class="wrap">
         <div class="row" id="mine">
-          <label id="songl"
-            >Song
-            <select id="song"></select></label
+          <span id="songl"
+            ><button type="button" id="swap"
+              ><span id="listname">Songs</span
+              ><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg
+              >Swap</button
+            ><button
+              type="button"
+              class="q"
+              aria-expanded="false"
+              aria-controls="t6"
+              aria-label="Explain songs and scales"
+            >
+              ?</button
+            ><select id="song" aria-label="Song"></select></span
           ><span id="pb"></span><button id="edit">Edit song</button
           ><button id="del">Delete song</button><span id="delmsg" role="status"></span>
+          <div class="tip" id="t6" hidden>
+            <p>
+              <strong>Swap</strong> changes this list from songs to scales. Press it again to get
+              your songs back.
+            </p>
+            <p>
+              Scales are good for practice: one note at a time, up and back down. They play like a
+              song, in Hero or Learning. A position is just where on the neck you play it.
+            </p>
+          </div>
         </div>
         <h2 id="loadh">Add a song</h2>
         <ul id="ways" role="list">
-          <li><strong>Paste it:</strong> copy an entire tab from a website.</li>
+          <li>
+            <strong>Paste it:</strong> copy an entire tab from a website. If it has the words, they
+            show above the notes.
+          </li>
           <li>
             <strong>Build it:</strong> type chords or tap the buttons. Each <code>|</code> starts a
             new bar.
@@ -343,7 +387,8 @@
               spellcheck="false"
               maxlength="300000"
               placeholder="[Verse]
-| G | C | Em D | G |
+| G         | C       | Em    D     | G    |
+  Write the   words     under the     chords
 
 [Solo]
 e|----------------|----------------|
@@ -436,19 +481,8 @@ E|----------------|----------------|"
                   value="0"
               /></label>
             </div>
-            <div class="two">
-              <label
-                >Tuning<select id="tuning">
-                  <option value="40,45,50,55,59,64">Standard</option>
-                  <option value="38,45,50,55,59,64">Drop D</option>
-                  <option value="39,44,49,54,58,63">Half step down</option>
-                  <option value="38,43,48,53,57,62">Whole step down</option>
-                  <option value="38,45,50,55,57,62">DADGAD</option>
-                  <option value="38,43,50,55,59,62">Open G</option>
-                  <option value="38,45,50,54,57,62">Open D</option>
-                </select></label
-              ><label id="timel"
-                >Time<select id="time">
+            <label id="timel"
+              >Time<select id="time">
                   <option>4/4</option>
                   <option>3/4</option>
                   <option>2/4</option>
@@ -459,8 +493,7 @@ E|----------------|----------------|"
                   <option>7/8</option>
                   <option value="other">Other</option>
                 </select></label
-              >
-            </div>
+            >
             <div id="timeo" class="row" hidden>
               <label>Counts in a bar<input type="number" id="timea" min="1" max="16" value="4" /></label
               ><label
@@ -471,6 +504,47 @@ E|----------------|----------------|"
                   <option value="16">a 16th note</option>
                 </select></label
               >
+            </div>
+            <div id="tunef">
+              <div class="lab">
+                <label for="tuning">Tuning</label
+                ><button
+                  type="button"
+                  class="q"
+                  aria-expanded="false"
+                  aria-controls="t5"
+                  aria-label="Explain tuning"
+                >
+                  ?
+                </button>
+              </div>
+              <div class="tip" id="t5" hidden>
+                <p>
+                  <strong>Tuning</strong> is the note each string makes with no finger on it.
+                  Most songs use Standard.
+                </p>
+                <p>
+                  Pick a tuning, then change any string to make your own. Off means the song
+                  doesn’t use that string.
+                </p>
+                <p>
+                  The road, the scoring and the tuner all follow what you pick. After you save,
+                  press Tuner to tune to the new notes.
+                </p>
+              </div>
+              <select id="tuning">
+                <option value="40,45,50,55,59,64">Standard</option>
+                <option value="39,44,49,54,58,63">Half step down</option>
+                <option value="38,43,48,53,57,62">Whole step down</option>
+                <option value="38,45,50,55,59,64">Drop D</option>
+                <option value="37,44,49,54,58,63">Drop C#</option>
+                <option value="36,43,48,53,57,62">Drop C</option>
+                <option value="38,45,50,55,57,62">DADGAD</option>
+                <option value="38,43,50,55,59,62">Open G</option>
+                <option value="38,45,50,54,57,62">Open D</option>
+                <option value="own">My own</option>
+              </select>
+              <div id="strings" role="group" aria-label="The note for each string" hidden></div>
             </div>
             <div id="strumf">
               <div class="lab">
@@ -608,10 +682,27 @@ E|----------------|----------------|"
     <dialog id="hi" aria-labelledby="hih">
       <h2 id="hih">Welcome to Country Roads</h2>
       <p>Play your real guitar, and the app listens and scores you.</p>
+      <fieldset id="modes">
+        <legend>How do you want to play?</legend>
+        <label
+          ><input type="radio" name="hm" value="time" /><span
+            ><strong>Hero</strong> The road keeps rolling, and you play along.</span
+          ></label
+        ><label
+          ><input type="radio" name="hm" value="wait" /><span
+            ><strong>Learning</strong> The road waits at each note until you play it right.</span
+          ></label
+        ><label
+          ><input type="radio" name="hm" value="drill" /><span
+            ><strong>Chord drill</strong> Switch between two chords for one minute.</span
+          ></label
+        >
+        <p>You can change this any time: open Settings and look for Mode.</p>
+      </fieldset>
       <ol>
         <li>
           <strong>Pick a song.</strong>
-          <span id="hiriver">Red River Valley is easy and ready to play.</span> To add your own,
+          <span id="hiriver">Red River Valley is an easy one to start with.</span> To add your own,
           scroll to the bottom of the page and paste in a tab or chords.
         </li>
         <li><strong>Turn the mic on.</strong> The sound stays in your browser.</li>
@@ -625,10 +716,6 @@ E|----------------|----------------|"
           means back up.
         </li>
       </ol>
-      <p>
-        At first, the road waits until you play it right. For a road that keeps rolling, open
-        Settings and change Mode to Hero. The question marks in there explain each setting.
-      </p>
       <div class="row">
         <button class="go" id="hitry">Start with Red River Valley</button
         ><button id="hiadd">Add my own song</button>

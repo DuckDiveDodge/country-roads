@@ -10,6 +10,7 @@
 // ============================================================================
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+const FLAT_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 const STANDARD_TUNING = [40, 45, 50, 55, 59, 64];
 
 const pitchClassOf = s => {
@@ -528,6 +529,132 @@ function chordTokens(l) {
 }
 
 // ============================================================================
+// Tunings and lyrics
+// ============================================================================
+
+// A tuning is six MIDI notes, low E string first. null means that string isn't used.
+const isStandard = tuning => tuning.every((m, i) => m === STANDARD_TUNING[i]);
+
+// half a step down is Eb Ab Db, not D# G# C#
+const noteNamesFor = tuning =>
+  !isStandard(tuning) && tuning.some(m => m != null && [3, 10].includes(m % 12))
+    ? FLAT_NAMES
+    : NOTE_NAMES;
+
+// six letters, low string first, each at the pitch closest to where that string normally sits
+const tuningFromLetters = letters =>
+  letters.map((x, i) => {
+    const s = STANDARD_TUNING[i];
+    return s + ((((pitchClassOf(x) - s) % 12) + 18) % 12) - 6;
+  });
+
+const NAMED_TUNINGS = [
+  [/\bdrop(?:ped)?[- ]?d\b(?![#b])/i, 'D A D G B E'],
+  [/\bdrop(?:ped)?[- ]?c(?:#| sharp)|\bdrop(?:ped)?[- ]?db/i, 'C# G# C# F# A# D#'],
+  [/\bdrop(?:ped)?[- ]?c\b(?!#)/i, 'C G C F A D'],
+  [/\bopen[- ]?g\b/i, 'D G D G B D'],
+  [/\bopen[- ]?d\b/i, 'D A D F# A D'],
+  [/\bopen[- ]?e\b/i, 'E B E G# B E'],
+  [/\b(?:half|1\/2|½|one half|semi)[- ]?(?:a )?(?:step|tone)|\b(?:1|one) (?:fret|semitone)\b|½/i, 'Eb Ab Db Gb Bb Eb'],
+  [/\b(?:whole|full|1|one|a)[- ]?(?:step|tone)|\b(?:2|two) (?:frets|semitones|half steps)\b/i, 'D G C F A D'],
+  [/\bstandard\b/i, 'E A D G B E'],
+];
+
+// "Tuning: Eb Ab Db Gb Bb Eb", "Tune down a half step", or just "Drop D" on a line of its own
+function findTuning(text) {
+  const lines = text.split('\n').slice(0, 5000);
+
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i].slice(0, 200);
+    const says = /^\W*(?:(?:guitars?|all strings|strings|capo[^,;]{0,12}[,;])\s+)?(?:(?:is|are)\s+)?tun(?:ing|ed|e)\b(.*)/i.exec(l);
+    const alone =
+      /^\W*(?:drop(?:ped)?[- ]?[a-d][#b]?|open[- ]?[a-g]|(?:half|whole|full|1\/2|½)[- ]steps? down|dadgad)(?:\s+tuning)?\W*$/i.test(
+        l
+      );
+
+    if (!says && !alone) continue;
+
+    // the letters can sit on the line below: "Tuning" and then "E A D G B E"
+    const t = says ? (/[a-z]/i.test(says[1]) ? says[1] : says[1] + ' ' + (lines[i + 1] || '')) : l;
+    const six =
+      /(?:^|[\s:=(])([A-Ga-g][#b]?)((?:[\s,-]*[A-Ga-g][#b]?){5})(?![A-Za-z#])/.exec(t);
+
+    if (six) return tuningFromLetters((six[1] + six[2]).match(/[A-Ga-g][#b]?/g));
+
+    const named = NAMED_TUNINGS.find(([p]) => p.test(t));
+
+    if (named && !/\bup\b/i.test(t)) return tuningFromLetters(named[1].split(' '));
+  }
+
+  return null;
+}
+
+const tabsToSpaces = l => l.replace(/\t/g, (_, at) => ' '.repeat(8 - (at % 8)));
+
+// Are these words to sing? Not chords, tab, a section name, or a note about the song.
+function isLyric(l) {
+  if (!l || !/\p{L}/u.test(l) || l.length > 400) return false;
+  if (isTab(l) || chordTokens(l) || sectionName(l)) return false;
+  if (/^\s*[\[({<].*[\])}>]\s*$|https?:|www\.|\[[A-G][^\]\s]{0,12}\]/.test(l)) return false;
+  if (
+    /^\W*(capo|tuning|tuned?|key|tempo|bpm|time|strum\w*|artist|title|song|album|author|written|words|music|tabbed|transcribed|difficulty|chords?|note|notes|play|repeat|let ring|palm mute|p\.?m\.?|n\.?c\.?|riff|fill|x\d+|\d+x)\b\W*(:|=|$|\d|by\b|down\b|up\b|pattern|twice|this|x\d)/i.test(
+      l
+    )
+  ) {
+    return false;
+  }
+
+  // a strum pattern, or a count: "D DU UDU", "1 e & a 2"
+  if (/^[\sDUXBdux\-↓↑.,|]+$/.test(l) || (/\d/.test(l) && /^[\s\d&+eanduh.|]+$/i.test(l))) {
+    return false;
+  }
+
+  // a chord line with one name we don't know
+  const words = l.trim().split(/\s+/);
+  return (
+    words.filter(x => CHORD_PATTERN.test(x) && x !== 'A').length < words.length / 2 ||
+    !words.some(x => /^[A-G][#b]?(?:m|\d|sus|add|maj|\/)/.test(x) && CHORD_PATTERN.test(x))
+  );
+}
+
+const MAX_LYRICS = 5000;
+
+// long lines come in as a few short pieces, spread over the beats they have
+function lyricPieces(words, t, beats) {
+  const all = words.join(' ').slice(0, 400);
+  const n = Math.max(1, Math.min(Math.floor(beats + 0.01), Math.ceil(all.length / 26)));
+  const pieces = Array.from({ length: n }, () => []);
+  let at = 0;
+
+  for (const w of words) {
+    pieces[Math.min(n - 1, Math.floor(((at + w.length / 2) / (all.length + 1)) * n))].push(w);
+    at += w.length + 1;
+  }
+
+  return pieces
+    .map((p, k) => ({ t: t + (beats * k) / n, x: p.join(' ').slice(0, 80) }))
+    .filter(p => p.x);
+}
+
+// Words go with the chord written over them. A chord in the middle of a word takes the whole word.
+function lyricsUnderChords(line, chords) {
+  const out = chords.map(() => []);
+
+  for (const m of line.matchAll(/\S+/g)) {
+    const end = m.index + m[0].length;
+    let k = chords.findIndex(c => c.col >= m.index && c.col < end);
+
+    if (k < 0) {
+      k = Math.max(0, chords.findLastIndex(c => c.col <= m.index));
+    }
+
+    out[k].push(m[0]);
+  }
+
+  return out.flatMap((words, k) => lyricPieces(words, chords[k].t, chords[k].len));
+}
+
+// ============================================================================
 // Time signatures and strum patterns
 // ============================================================================
 
@@ -1013,7 +1140,10 @@ function parseText(text, options = {}) {
     kind: 'chords',
     time,
     mutes: [],
+    lyrics: [],
   };
+  const sing = pieces =>
+    result.lyrics.push(...pieces.slice(0, Math.max(0, MAX_LYRICS - result.lyrics.length)));
 
   // "Capo 4" or "capo on 2nd fret", all on one line. "Capo: none" and "no capo" mean fret 0.
   for (const [all, fret] of text.matchAll(/(?:\bno )?capo[^\d\n]{0,14}(?:(\d+)|$)/gim)) {
@@ -1102,15 +1232,17 @@ function parseText(text, options = {}) {
     return true;
   };
 
+  // plays a line of chords, and says where each one was written and when it comes
   const chordLine = l => {
-    const tokens = chordTokens(l);
+    const tokens = chordTokens(l) && [...l.matchAll(/\||[^\s|]+/g)].map(m => [m[0], m.index]);
     let groups = [];
+    let once;
     if (tokens) {
-      const rep = tokens.map(x => /^\(?x(\d+)\)?$|^(\d+)x$/i.exec(x)).find(Boolean);
-      const hasBar = tokens.includes('|');
+      const rep = tokens.map(([x]) => /^\(?x(\d+)\)?$|^(\d+)x$/i.exec(x)).find(Boolean);
+      const hasBar = tokens.some(([x]) => x === '|');
       if (hasBar) {
         let g = [];
-        for (const x of tokens) {
+        for (const [x, col] of tokens) {
           if (x === '|') {
             if (g.length) {
               groups.push(g);
@@ -1118,9 +1250,9 @@ function parseText(text, options = {}) {
 
             g = [];
           } else if (CHORD_PATTERN.test(x)) {
-            g.push(x);
+            g.push([x, col]);
           } else if (x === '%' && groups.length) {
-            g.push(...groups[groups.length - 1]);
+            g.push(...groups[groups.length - 1].map(([c]) => [c, col]));
           }
         }
 
@@ -1128,8 +1260,10 @@ function parseText(text, options = {}) {
           groups.push(g);
         }
       } else {
-        groups = tokens.filter(x => CHORD_PATTERN.test(x)).map(x => [x]);
+        groups = tokens.filter(([x]) => CHORD_PATTERN.test(x)).map(x => [x]);
       }
+
+      once = groups.length;
 
       if (rep) {
         const k = Math.min(32, +(rep[1] || rep[2]));
@@ -1137,21 +1271,79 @@ function parseText(text, options = {}) {
       }
     } else {
       groups = [...l.matchAll(/\[([^\[\]\s]{1,30})\]/g)]
-        .map(m => m[1])
-        .filter(x => CHORD_PATTERN.test(x))
-        .map(x => [x]);
+        .filter(m => CHORD_PATTERN.test(m[1]))
+        .map(m => [[m[1], m.index]]);
+      once = groups.length;
     }
 
-    for (const g of groups) {
+    const placed = [];
+
+    for (const [k, g] of groups.entries()) {
       nCh++;
       if (use === 'tab') continue;
       if (isFull()) break;
-      g.slice(0, 64).forEach((c, i) =>
-        put(c, bar * beats + (i * beats) / g.length, beats / g.length)
-      );
+      const len = beats / g.length;
+      g.slice(0, 64).forEach(([c, col], i) => {
+        put(c, bar * beats + i * len, len);
+        // a repeated line is sung once: the sheet doesn't say what the words are after that
+        if (k < once) {
+          placed.push({ col, t: bar * beats + i * len, len });
+        }
+      });
       bar++;
     }
+
+    return placed;
   };
+
+  // some sheets have an empty line after every line
+  const written = lines.filter(l => l.trim() && !isTab(l)).length;
+  const touching = lines.filter(
+    (l, i) => i && l.trim() && lines[i - 1].trim() && !isTab(l) && !isTab(lines[i - 1])
+  ).length;
+  const doubleSpaced = written > 3 && touching < written * 0.1;
+
+  const chordsAndWords = i => {
+    const l = tabsToSpaces(lines[i]);
+    const inline = !chordTokens(l) && /\[[A-G][^\[\]\s]{0,29}\]/.test(l);
+    const placed = chordLine(l);
+
+    if (!placed.length) return;
+
+    // "[G]Hello [C]world": the words are on the same line, around the chords
+    if (inline) {
+      let cut = 0;
+      let k = 0;
+      const words = l.replace(/\[([^\[\]\s]{1,30})\]/g, (all, name, at) => {
+        if (CHORD_PATTERN.test(name) && placed[k]) {
+          placed[k++].col = at - cut;
+        }
+        cut += all.length;
+        return '';
+      });
+
+      if (/\p{L}/u.test(words)) return sing(lyricsUnderChords(words, placed));
+
+      k = 0;
+      for (const m of l.matchAll(/\[([^\[\]\s]{1,30})\]/g)) {
+        if (CHORD_PATTERN.test(m[1]) && placed[k]) {
+          placed[k++].col = m.index;
+        }
+      }
+    }
+
+    const under = doubleSpaced && !(lines[i + 1] || '').trim() ? lines[i + 2] : lines[i + 1];
+
+    if (isLyric(under)) {
+      sing(lyricsUnderChords(tabsToSpaces(under), placed));
+    }
+  };
+
+  // words by a tab usually go under it. If they're never under and often on top, they go on top.
+  const edges = lines.map((l, i) => isTab(l) && !isTab(lines[i - 1] || '') && i).filter(Number);
+  const onTop = i => isLyric(lines[i - 1]) && !chordTokens(lines[i - 2] || '');
+  const wordsOnTop =
+    edges.filter(onTop).length > 1 && !lines.some((l, i) => i && isTab(lines[i - 1]) && isLyric(l));
 
   // tabs: the smallest step a note can land on
   const step = meter.threes ? 6 : +rhythm.time.split('/')[1] >= 8 ? 2 : 4;
@@ -1178,7 +1370,7 @@ function parseText(text, options = {}) {
       const over = k <= i + 2 && lines[k] && isTab(lines[k]) && chordTokens(lines[i]);
 
       if (!over) {
-        chordLine(lines[i]);
+        chordsAndWords(i);
       }
 
       continue;
@@ -1216,15 +1408,12 @@ function parseText(text, options = {}) {
 
       const labels = block.map(l => /^\s*([A-Ga-g][#b]?)\s*(?=[|:\-])/.exec(l));
 
-      if (labels.every(Boolean) && !result.tabbed && (result.tabbed = 1)) {
-        result.tuning = labels
-          .map((m, k) => {
-            const s = STANDARD_TUNING[5 - k];
-            const d = ((((pitchClassOf(m[1]) - s) % 12) + 18) % 12) - 6;
-            return s + d;
-          })
-          .reverse();
+      if (labels.every(Boolean) && !result.tabTuning) {
+        result.tabTuning = tuningFromLetters(labels.map(m => m[1]).reverse());
       }
+
+      const sung = []; // where each beat of this block is written, to place the words
+      const margin = labels[0] ? labels[0][0].length : /^\s*/.exec(block[0])[0].length;
 
       block = block.map((l, k) => (labels[k] ? l.slice(labels[k][0].length) : l.trimStart()));
 
@@ -1319,6 +1508,8 @@ function parseText(text, options = {}) {
         const len = closed ? 1 : Math.max(1, Math.ceil(w / (beats * step)));
         let last = -1;
 
+        sung.push({ a, w, lead, len: len * beats, t: bar * beats });
+
         for (const c of ks) {
           let t = Math.round(((c - a - lead) / w) * len * beats * step) / step;
           if (t <= last) {
@@ -1344,6 +1535,37 @@ function parseText(text, options = {}) {
 
       const one = result.events.slice(e0);
       const L = bar - b0;
+      const words =
+        wordsOnTop && !b && onTop(i) ? lines[i - 1] : b + 12 > n ? lines[i + b + 6] : '';
+
+      if (sung.length && isLyric(words)) {
+        const bars = new Map();
+
+        // "A - maz - ing" is one word
+        for (const m of tabsToSpaces(words).matchAll(/\S+(?:\s+-+\s+\S+|-{2,}\S+)*/g)) {
+          const c = m.index - margin;
+          const p = sung.findLast(p => p.a <= c) || sung[0];
+          const beat = Math.max(0, Math.min(p.len - 0.01, ((c - p.a - p.lead) / p.w) * p.len));
+          const k = p.t + Math.floor(beat / beats + 0.001) * beats;
+
+          if (!bars.has(k)) {
+            bars.set(k, { t: p.t + beat, words: [] });
+          }
+
+          bars.get(k).words.push(m[0].replace(/\s*-+\s+|-{2,}/g, '-'));
+        }
+
+        for (const [k, p] of bars) {
+          // sing with the note, when there's one close by
+          const near = one
+            .map(e => e.t)
+            .filter(t => t >= k - 0.01 && t < k + beats - 0.01 && Math.abs(t - p.t) < 1.01)
+            .sort((x, y) => Math.abs(x - p.t) - Math.abs(y - p.t))[0];
+          const t = near ?? p.t;
+
+          sing(lyricPieces(p.words, t, k + beats - t));
+        }
+      }
 
       for (let q = 1; q < rep && !isFull(); q++) {
         one.forEach(e =>
@@ -1359,6 +1581,13 @@ function parseText(text, options = {}) {
     i += n - 1;
   }
 
+  // what the sheet asks for: letters down the side of the tab, unless they're only the usual ones
+  const named = findTuning(text);
+
+  result.askedTuning =
+    result.tabTuning && !isStandard(result.tabTuning) ? result.tabTuning : named || result.tabTuning;
+  result.tuning = result.askedTuning || result.tuning;
+  result.lyrics.sort((x, y) => x.t - y.t);
   result.kind = nTab && nCh ? 'mixed' : nTab ? 'tab' : 'chords';
   result.bars = bar;
   result.sections = result.sections.filter(
@@ -2257,7 +2486,7 @@ class OnsetDetector {
 function detectPitch(samples, sampleRate) {
   const W = 2048;
   const o = samples.length - 4096;
-  const maxLag = Math.floor(sampleRate / 65);
+  const maxLag = Math.floor(sampleRate / 48);
   let sum = 0;
   let prev = 1;
   const d = new Float32Array(maxLag + 1);

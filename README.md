@@ -31,9 +31,9 @@ A few more things to know:
 
 ## Modes
 
-**Learning** waits at every strum, repeats included, until you play it right. Every strum shows its fret numbers. Strum too soon and it says "Too early" and keeps waiting. First try scores 100 for the note, second try 60, after that 30.
+**Hero** keeps rolling. It's the mode you start in. You have about a quarter second either side of the line, less when strums are close together. Repeated strums show as plain bars.
 
-**Hero** keeps rolling. You have about a quarter second either side of the line, less when strums are close together. Repeated strums show as plain bars.
+**Learning** waits at every strum, repeats included, until you play it right. Every strum shows its fret numbers. Strum too soon and it says "Too early" and keeps waiting. First try scores 100 for the note, second try 60, after that 30.
 
 **Chord drill** counts how many clean switches you make between two chords in one minute.
 
@@ -47,6 +47,12 @@ In all of them you can change the speed, loop, and turn on a metronome. Learning
 - Marks on a note: `h7` hammer on to 7, `p5` pull off to 5, `t12` tap, a slanted line for a slide, a curved arrow for a bend ("full" is two frets, "½" is one), a wave for vibrato, `(5)` for a ghost note.
 - "Show chord changes" adds a row showing which fingers stay and which move.
 
+## Songs and scales
+
+It comes with four old folk songs, with their words: Red River Valley, Amazing Grace, Scarborough Fair and In the Pines.
+
+The **Songs / Swap** button changes the list to scales: E minor and A minor pentatonic in all five positions, and C and G major in open position. They go up and back down, one note a beat, in Hero or Learning. Scales keep their own scores and stay out of your song list.
+
 ## Adding a song
 
 Paste it, build it from buttons, or upload it. It reads `.txt`, `.tab`, Word, OpenDocument, RTF, HTML, PDFs with real text, and Guitar Pro. It can't read a scan or a photo.
@@ -54,6 +60,8 @@ Paste it, build it from buttons, or upload it. It reads `.txt`, `.tab`, Word, Op
 Read from a pasted or uploaded sheet, if it's written there:
 
 - **Chords and tabs**, with section names like `[Chorus]`
+- **Words**, written under the chords (or above or below a tab), or mixed in like `[G]Hello [C]world`. They ride above the notes, then wait under the orange line while you sing them
+- **Tuning**: "Tuning: Drop D", "Tune down a half step", "Eb Ab Db Gb Bb Eb", or the letters beside a tab
 - **Capo**: "Capo 4", "No capo"
 - **Tempo**: "98 BPM", "Tempo: 98", "♩ = 98"
 - **Time**: "6/8", "Time: 3/4"
@@ -72,12 +80,17 @@ Saved songs keep their text and are read again each time they open. Text you hav
 - One song has one time and one pattern all the way through.
 - In 6/8 the tempo counts two beats per bar, not six.
 
+## Tuning
+
+Pick a tuning when you add or edit a song, then change any string to make your own. **Off** means the song doesn't use that string. What you pick wins over the sheet, and the letters on the road, the scoring and the tuner all follow it.
+
 ## Tuner
 
+- Follows the song's tuning. In Drop D it says "Low E string, tune to D".
 - Always tunes the open strings. Take the capo off, even if the song uses one.
 - "In tune" means within 5 cents.
 - **Match my guitar** listens to all six strings and adjusts the app to you, so you don't have to retune. Here, put the song's capo on. Afterwards the button becomes **Use standard pitch**.
-- **Mic delay** has a test: listen to four clicks, then strum along with the next eight.
+- **Mic delay** has a test: stay quiet for four clicks, then strum along with the next eight. It's usually around 60 ms on a computer and 270 ms on a phone.
 
 ## Themes
 
@@ -153,7 +166,8 @@ A saved song:
   use: 'all',               // 'all', 'chords' or 'tab'
   bpm: 90,
   capo: 0,
-  tuning: [40, 45, 50, 55, 59, 64],   // MIDI notes, low E first
+  tuning: [40, 45, 50, 55, 59, 64],   // MIDI notes, low E first. null is a string that isn't used
+  tuned: 1,                 // the tuning came from the form, so it wins over the letters beside a tab
   strum: 'D-DU-UDU',        // see "Rhythm" below
   runs: [ ... ]             // past scores
 }
@@ -175,7 +189,7 @@ Guitar Pro songs have no text, so they keep `events`, `sections` and `bars` inst
 | `full` | The whole chord shape, when only the bass note is played |
 | `marks` | Hammer-ons and so on, as `[string, [[kind, fret], ...]]` |
 
-It also returns `bars`, `sections`, `mutes` (muted strums), `tuning`, `capo`, `bpm` and `time`, when it finds them.
+It also returns `bars`, `sections`, `mutes` (muted strums), `lyrics` (each with a time `t` and words `x`), `tuning`, `capo`, `bpm` and `time`, when it finds them.
 
 ### Rhythm
 
@@ -196,13 +210,15 @@ A pattern longer than one bar's worth of spots runs over several bars. `readRhyt
 `parseText` goes line by line:
 
 - **Tab lines** (`isTab`): six in a row make a block. Bar lines have to match on at least four strings. Where a number sits across the bar decides when it plays. A block with no bar lines is split by its width.
-- **Chord lines** (`chordTokens`): the whole line has to be chords, bar lines or repeats, so lyrics are skipped. `| G | C |` gives one bar each, and `| Em D |` splits the bar. `%` repeats the bar before, and `x2` repeats the line.
+- **Chord lines** (`chordTokens`): the whole line has to be chords, bar lines or repeats, so words aren't mistaken for chords. `| G | C |` gives one bar each, and `| Em D |` splits the bar. `%` repeats the bar before, and `x2` repeats the line.
+- **Words** (`isLyric`): a line right under some chords goes with them, split where each chord was written (`lyricsUnderChords`). Under a tab, they're matched to its bars. A repeated line shows its words only the first time.
 - **Section names**: `[Verse]`, `Chorus:` and similar.
 - **A chord name right above a tab** is treated as a label.
 - **A whole web page pasted in**: only the part from the first `[Section]` on is used. Capo, tempo, time and strumming are still read from all of it.
 
 Other pieces:
 
+- `findTuning` reads a tuning written on the sheet.
 - `findTime` and `findStrumPattern` look for time and strumming. If only the strums are written ("D DU UDU"), downs go on the beat and ups go between.
 - `readLegend` reads a key such as "h = hammer-on". `readMarks` reads what follows a fret number.
 - `chordShape` turns a name into frets. It checks a list of open chords, then movable shapes, then slash chords, and last a simpler chord.
@@ -252,6 +268,7 @@ Everything is drawn on one canvas.
 
 - **Backdrop**: `paintScene` paints it once, and it's kept as a picture. It's only painted again when the theme or window size changes.
 - **Road, notes and flashes**: `drawFrame` draws these every frame. `project` turns a time in beats into a place and size on the road.
+- **Words**: `drawLyrics` draws these over the notes.
 - **Quick patterns** stretch the road, so the notes don't pile up.
 - **Random details** such as trees and wheat use a fixed seed, so they don't jump around when the window changes.
 - If the device asks for reduced motion, extra moving effects hold still.
@@ -266,6 +283,9 @@ Everything is in the browser's `localStorage`. The main keys:
 |---|---|
 | `roads.songs` | Songs and their scores |
 | `roads.song` | Which song is open |
+| `roads.scale`, `roads.onScales` | Which scale is open, and whether the list shows scales |
+| `roads.scaleRuns` | Scores for the scales |
+| `roads.starters` | Which set of starter songs this browser has been given |
 | `roads.settings` | Mode, speed, loop, metronome, buzz check, mic delay |
 | `roads.theme` | Theme |
 | `roads.shapes` | Which version of a chord you chose |
@@ -305,4 +325,11 @@ The libraries in `public/vendor/` keep their own licenses, listed under [Outside
 
 The Country Roads name and logo are not part of that: all rights reserved. If you share your own version, give it its own name and logo.
 
-Red River Valley is a folk song from the 1800s and is in the public domain. The version here is a simple arrangement made for this app.
+The starter songs are all in the public domain. The chords and simple tabs were arranged for this app.
+
+| Song | Where the words come from |
+|---|---|
+| Red River Valley | Folk song. Printed in *The Weekly Wisconsin* in 1887 |
+| Amazing Grace | John Newton, *Olney Hymns*, 1779. The tune is New Britain, joined to it in *The Southern Harmony*, 1835 |
+| Scarborough Fair | English ballad. Frank Kidson printed a version in *Traditional Tunes*, 1891. The tune most people know was written down in 1947, so only chords are included |
+| In the Pines | American folk song. Cecil Sharp collected a verse in 1917 |
