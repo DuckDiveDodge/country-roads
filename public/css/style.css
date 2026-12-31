@@ -1437,6 +1437,10 @@ legend {
   margin: 0;
 }
 
+#mk #mkh {
+  margin-bottom: -4px;
+}
+
 #grps,
 #chips {
   gap: 8px 6px;
@@ -1571,7 +1575,7 @@ legend {
 }
 
 #mine {
-  padding-bottom: 14px;
+  padding-bottom: 20px;
   margin-bottom: 20px;
   border-bottom: 1px solid var(--rule);
 }
@@ -1617,7 +1621,11 @@ legend {
 }
 
 #fix {
-  margin: 0 0 14px;
+  margin: 0 0 4px;
+}
+
+#fix[open] {
+  margin-bottom: 14px;
 }
 
 .fold summary {
@@ -1668,8 +1676,9 @@ legend {
   gap: 12px;
 }
 
+/* every line across the page has 20px above and below it */
 #move {
-  padding-block: 22px 25px;
+  padding-block: 20px;
 }
 
 #move > * {
@@ -1694,7 +1703,13 @@ legend {
   display: block;
   max-width: none;
   border-top: 1px solid var(--rule);
-  margin-bottom: 22px;
+  margin-bottom: 20px;
+}
+
+/* takes no room until it says something */
+#load #loadmsg:empty {
+  position: absolute;
+  margin: 0;
 }
 
 #movemsg:empty {
@@ -1711,14 +1726,14 @@ legend {
 }
 
 footer {
-  padding-block: 0 24px;
+  padding-block: 0 24px !important;
 }
 
 footer::before {
   content: '';
   display: block;
   border-top: 1px solid var(--rule);
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 footer p {
