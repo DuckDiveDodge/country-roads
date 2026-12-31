@@ -2605,7 +2605,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
         tones: [[isAccent ? 2000 : 1750, 0.7, 0.014]],
         soft: 0.004,
         cut: 1750,
-        volume: 0.42,
+        volume: 0.22,
       },
       when
     );
