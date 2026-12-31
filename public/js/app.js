@@ -524,7 +524,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     editingIndex = null;
     guitarProScore = null;
 
-    for (const k of ['text', 'name', 'file']) {
+    for (const k of ['text', 'songtitle', 'file']) {
       $(k).value = '';
     }
 
@@ -581,7 +581,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
 
     clearForm();
     editingIndex = index;
-    $('name').value = source.name;
+    $('songtitle').value = source.name;
     $('bpm').value = source.bpm;
     $('capo').value = source.capo || 0;
     tuningPicked = true;
@@ -4589,7 +4589,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
   $('save').onclick = () => {
     const num = (i, a, b, d) => Math.min(b, Math.max(a, +$(i).value || d));
     const s = {
-      name: $('name').value.trim() || 'Untitled song',
+      name: $('songtitle').value.trim() || 'Untitled song',
       bpm: num('bpm', 30, 260, 90),
       capo: num('capo', 0, 11, 0),
       strum: formPattern === '0' ? 0 : formPattern,
@@ -5144,7 +5144,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
 
     guitarProScore = null;
     $('trackl').hidden = true;
-    $('name').value = f.name.replace(/\.\w+$/, '');
+    $('songtitle').value = f.name.replace(/\.\w+$/, '');
 
     const no = t => {
       $('text').readOnly = false;
