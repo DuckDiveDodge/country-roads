@@ -503,7 +503,7 @@ const sectionName = l => {
   const b = /^\s*\[([^\]]{2,40})\]\s*(?:\(?x\s?\d+\)?)?\s*$/.exec(l);
   const n = b
     ? b[1].trim()
-    : (/^\s*((?:(?:pre|post)[- ]?)?(?:intro|verse|chorus|bridge|outro|hook|solo|interlude|instrumental|refrain|break|ending)(?:\s*\d+)?)\s*:?\s*$/i.exec(
+    : (/^\s*((?:(?:pre|post)[- ]?)?(?:intro|verses?|chorus(?:es)?|bridge|outro|hook|solo|interlude|instrumental|refrain|break|ending)(?:\s*\d+)?)\s*:?\s*$/i.exec(
         l
       ) || [])[1];
   return n && !CHORD_PATTERN.test(n) ? n[0].toUpperCase() + n.slice(1).toLowerCase() : null;
@@ -519,8 +519,12 @@ const isTab = l => {
   );
 };
 
+// "(G)" is a chord too, for one that's still ringing. Same width, so everything stays lined up
+const openBrackets = l =>
+  l.replace(/\(([A-G][^()\s]*)\)/g, (all, c) => (CHORD_PATTERN.test(c) ? ` ${c} ` : all));
+
 function chordTokens(l) {
-  const tokens = l.trim().replace(/[|]/g, ' | ').split(/\s+/).filter(Boolean);
+  const tokens = openBrackets(l).trim().replace(/[|]/g, ' | ').split(/\s+/).filter(Boolean);
   return tokens.length &&
     tokens.some(x => CHORD_PATTERN.test(x)) &&
     tokens.every(x => CHORD_PATTERN.test(x) || /^(\||%|N\.?C\.?|\(?x\d+\)?|\d+x|-|\/|:)$/i.test(x))
@@ -1120,7 +1124,10 @@ function parseText(text, options = {}) {
   );
 
   const use = options.use || 'all';
-  const perChord = options.perChord || 1; // bars for each chord, when the sheet has no bar lines
+  // Chords on a sheet with no bar lines: 'auto', 'slower' or 'faster' go by where they sit over the words. A number is
+  // bars for each one.
+  const spaced = ['auto', 'slower', 'faster'].includes(options.perChord);
+  const perChord = spaced ? 1 : options.perChord || 1;
   const time = findTime(text);
   // with no strumming chosen yet, count the bars the way the sheet says
   const rhythm = readRhythm(
@@ -1245,7 +1252,8 @@ function parseText(text, options = {}) {
 
   // plays a line of chords, and says where each one was written and when it comes
   const chordLine = l => {
-    const tokens = chordTokens(l) && [...l.matchAll(/\||[^\s|]+/g)].map(m => [m[0], m.index]);
+    const tokens =
+      chordTokens(l) && [...openBrackets(l).matchAll(/\||[^\s|]+/g)].map(m => [m[0], m.index]);
     let groups = [];
     let once;
     let long = 1; // bars for each group
@@ -1334,6 +1342,198 @@ function parseText(text, options = {}) {
 
   const taken = new Set(); // lines of words that already have a place
 
+  // ---- Guessing the timing from the spacing ----
+  // A sheet without bar lines still shows which word each chord lands on, and singers mostly give every line about the
+  // same time. So a line of words gets a set length, and its chords share it. A chord on the last word is really the
+  // start of what comes next. Everything here is counted in beats.
+  const lineBeats = (() => {
+    // about 3.3 seconds suits most songs, so a slow song gets fewer bars
+    const bar = (beats * 60) / (options.bpm || 90);
+    const near = [1, 2, 4].reduce((a, b) =>
+      Math.abs(Math.log((b * bar) / 3.3)) < Math.abs(Math.log((a * bar) / 3.3)) ? b : a
+    );
+    const n = near * beats * ({ slower: 2, faster: 0.5 }[options.perChord] || 1);
+    return n % 2 ? n * 2 : n; // it has to split in half
+  })();
+  const shortest = lineBeats / 2; // chords that share a line get this each
+  let now = 0;
+  let held = null; // the chord playing now: { name, t }
+  let lastLength = lineBeats;
+  let extraLines = 0;
+  const waiting = []; // sections that start with the next line
+  const lengths = new Map();
+
+  const change = (name, t) => {
+    if (held && t > held.t) {
+      lastLength = t - held.t;
+      lengths.set(lastLength, (lengths.get(lastLength) || 0) + 1);
+      put(held.name, held.t, lastLength);
+    }
+    held = { name, t };
+  };
+
+  // a chord that ended the last line, before one that starts this line, needs time of its own
+  const finishHeld = () => {
+    if (!held || held.t !== now) return 0;
+    const n = Math.min(lineBeats, Math.max(shortest, lastLength));
+    now += n;
+    return n;
+  };
+
+  const startSections = () => {
+    if (!waiting.length) return;
+    now = Math.ceil(now / beats) * beats;
+    waiting.splice(0).forEach(name => result.sections.push({ t: now, name }));
+  };
+
+  // back to counting in whole bars, before a tab or a line that has bar lines
+  const settle = () => {
+    if (!spaced) return;
+    finishHeld();
+    now = Math.ceil(now / beats) * beats;
+    if (held) {
+      change(null, now);
+      held = null;
+    }
+    waiting.splice(0).forEach(name => result.sections.push({ t: now, name }));
+    bar = now / beats;
+  };
+
+  const placeLine = (chords, words) => {
+    const text = words.trimEnd();
+    extraLines = 0;
+
+    // just chords, like an intro: as long as this song's chords usually last
+    if (!text) {
+      finishHeld();
+      startSections();
+      for (const c of chords) {
+        change(c.name, now);
+        now += options.typical || shortest;
+      }
+      return;
+    }
+
+    // "You belong with me, you belong with me", with a chord ending each half, is two lines written as one
+    const comma = text.indexOf(',') + 1;
+    if (
+      chords.length === 2 &&
+      comma &&
+      chords[0].col < comma &&
+      chords[0].col >= text.lastIndexOf(' ', comma - 1) &&
+      chords[1].col >= text.lastIndexOf(' ') &&
+      text.slice(0, comma).trim().split(/\s+/).length > 2
+    ) {
+      placeLine([chords[0]], text.slice(0, comma));
+      placeLine([{ ...chords[1], col: chords[1].col - comma }], text.slice(comma));
+      return;
+    }
+
+    const over = chords.filter(c => c.col < text.length);
+    const after = chords.slice(over.length); // written past the last word
+    const final = over.at(-1);
+    const ends =
+      final &&
+      !after.length &&
+      (over.length > 1
+        ? final.col >= text.lastIndexOf(' ') && final.col >= text.length * 0.8
+        : held && final.col > (text.length + text.search(/\S/)) / 2);
+    const inside = ends ? over.slice(0, -1) : over;
+    const before = inside.length ? finishHeld() : 0;
+
+    startSections();
+
+    const start = now;
+    let length = inside.length > 1 ? inside.length * shortest : lineBeats;
+
+    if (after.length && inside.length === 1) {
+      length = shortest;
+    } else if (!after.length && inside.length > 1 && inside.length % 2 && before % lineBeats === 0) {
+      length += shortest; // three chords fill four places: the last one is held
+    }
+
+    inside.forEach((c, i) => change(c.name, start + i * shortest));
+    sing(lyricPieces(text.trim().split(/\s+/), start, length));
+    now = start + length;
+
+    for (const c of after) {
+      change(c.name, now);
+      now += shortest;
+    }
+
+    if (ends) {
+      change(final.name, now);
+    }
+  };
+
+  // chords with no bar lines, and where each one is written. null if it's any other kind of line
+  const looseChords = l => {
+    const tokens = chordTokens(l);
+
+    if (tokens?.includes('|')) return null;
+    if (tokens) {
+      const rep = tokens.map(x => /^\(?x(\d+)\)?$|^(\d+)x$/i.exec(x)).find(Boolean);
+      return {
+        chords: [...openBrackets(l).matchAll(/\S+/g)]
+          .filter(m => CHORD_PATTERN.test(m[0]))
+          .map(m => ({ name: m[0], col: m.index })),
+        times: rep ? Math.min(32, +(rep[1] || rep[2])) : 1,
+      };
+    }
+
+    let cut = 0;
+    const chords = [];
+    const words = l.replace(/\[([^\[\]\s]{1,30})\]/g, (all, name, at) => {
+      if (CHORD_PATTERN.test(name)) {
+        chords.push({ name, col: at - cut });
+      }
+      cut += all.length;
+      return '';
+    });
+
+    return chords.length ? { chords, times: 1, words } : null;
+  };
+
+  // true if it took care of the line
+  const spacedLine = i => {
+    const l = tabsToSpaces(lines[i]);
+    const loose = looseChords(l);
+
+    if (!loose) {
+      if (held && !taken.has(i) && isLyric(l) && l.trim().length <= 60 && extraLines < 2) {
+        // words with no chord over them still take time
+        extraLines++;
+        startSections();
+        sing(lyricPieces(l.trim().split(/\s+/), now, lineBeats));
+        now += lineBeats;
+        return true;
+      }
+      return !chordTokens(l);
+    }
+
+    result.loose = true;
+    nCh += loose.chords.length;
+    if (use === 'tab') return true;
+    bar = Math.ceil(now / beats);
+    if (isFull()) return true;
+
+    let words = loose.words || '';
+
+    if (!words.trim()) {
+      const under = doubleSpaced && !(lines[i + 1] || '').trim() ? i + 2 : i + 1;
+      if (isLyric(lines[under])) {
+        taken.add(under);
+        words = tabsToSpaces(lines[under]);
+      }
+    }
+
+    for (let k = 0; k < loose.times && now < MAX_BARS * beats; k++) {
+      placeLine(loose.chords, k ? '' : words);
+    }
+
+    return true;
+  };
+
   const chordsAndWords = i => {
     const l = tabsToSpaces(lines[i]);
 
@@ -1392,6 +1592,11 @@ function parseText(text, options = {}) {
   for (let i = 0; i < lines.length; i++) {
     const nm = sectionName(lines[i]);
 
+    if (nm && spaced && held) {
+      waiting.push(nm);
+      continue;
+    }
+
     if (nm) {
       last = null;
       result.sections.push({
@@ -1411,8 +1616,12 @@ function parseText(text, options = {}) {
 
       const over = k <= i + 2 && lines[k] && isTab(lines[k]) && chordTokens(lines[i]);
 
+      if (!over && spaced && spacedLine(i)) continue;
+
       if (!over) {
+        settle();
         chordsAndWords(i);
+        now = bar * beats;
       }
 
       continue;
@@ -1425,6 +1634,7 @@ function parseText(text, options = {}) {
     }
 
     last = null;
+    settle();
     taken.add(i - 1).add(i + n); // words by a tab belong to the tab
 
     for (let b = 0; b + 6 <= n; b += 6) {
@@ -1498,13 +1708,19 @@ function parseText(text, options = {}) {
         const cols = new Map();
 
         block.forEach((l, s) => {
+          let singles = 0; // the end of a run like "111", which is three notes and not fret 1 and fret 11
+
           for (let c = a; c < z; c++) {
             const m = /^\d+/.exec(l.slice(c, z));
 
             if (!m) continue;
             let f = m[0];
 
-            if (+f > 24 || f.length > 2) {
+            if (f.length > 2) {
+              singles = c + f.length;
+            }
+
+            if (+f > 24 || c < singles) {
               f = f[0];
             }
 
@@ -1623,7 +1839,16 @@ function parseText(text, options = {}) {
       }
     }
 
+    now = bar * beats;
     i += n - 1;
+  }
+
+  settle();
+
+  // a line of only chords goes by the rest of the song, so read it again once that's known
+  if (spaced && !options.typical && lengths.size) {
+    const typical = [...lengths].sort((x, y) => y[1] - x[1] || x[0] - y[0])[0][0];
+    if (typical !== shortest) return parseText(text, { ...options, typical });
   }
 
   // what the sheet asks for: letters down the side of the tab, unless they're only the usual ones

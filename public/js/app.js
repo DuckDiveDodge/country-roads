@@ -439,6 +439,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
           strum: source.strum || 0,
           use: source.use,
           perChord: source.perChord,
+          bpm: source.bpm,
         });
 
     // Songs saved before the form filled in the tuning may still say Standard over a tab that says otherwise.
@@ -539,7 +540,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     $('use').value = 'all';
     $('text').readOnly = false;
     $('usel').hidden = $('trackl').hidden = $('perl').hidden = true;
-    $('per').value = 2;
+    $('per').value = 'auto';
     $('loadh').textContent = 'Add a song';
     $('save').textContent = 'Save and play';
     $('clear').textContent = 'Clear';
@@ -3896,7 +3897,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     if (typeof raw.text === 'string' && raw.text) {
       clean.text = raw.text.slice(0, 300000);
       clean.use = ['all', 'chords', 'tab'].includes(raw.use) ? raw.use : 'all';
-      if ([0.5, 1, 2, 4].includes(raw.perChord)) {
+      if (['auto', 'slower', 'faster', 0.5, 1, 2, 4].includes(raw.perChord)) {
         clean.perChord = raw.perChord;
       }
       return parseText(clean.text, {
@@ -4176,6 +4177,9 @@ And I   shivered when the   cold wind   blows.`.slice(1),
   // The song form and the song builder
   // ==========================================================================
 
+  // a way to guess, or a number of bars
+  const chordTiming = () => +$('per').value || $('per').value;
+
   function readSongText(text) {
     const found = findTime(text);
 
@@ -4188,7 +4192,8 @@ And I   shivered when the   cold wind   blows.`.slice(1),
 
     const parsed = parseText(text, {
       use: $('use').value,
-      perChord: +$('per').value,
+      perChord: chordTiming(),
+      bpm: +$('bpm').value,
       strum: writeRhythm({ ...readRhythm(formPattern), pattern: '' }),
     });
 
@@ -4622,7 +4627,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     } else {
       s.text = $('text').value;
       s.use = $('use').value;
-      s.perChord = +$('per').value;
+      s.perChord = chordTiming();
       if (
         !parseText(s.text, {
           use: s.use,

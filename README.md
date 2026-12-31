@@ -68,7 +68,7 @@ Read from a pasted or uploaded sheet, if it's written there:
 - **Strumming**: "D - D U D U", "down, down-up"
 - **Tab marks**: `h p t / \ s b ^ r ~ v w ( )`, plus any legend on the sheet that changes them. "What the symbols mean", under the song box, explains each one
 
-If it isn't on the sheet, you set it. A sheet without bar lines doesn't say how long each chord lasts, so you pick: half a bar, 1, 2 or 4 bars. Hammer-ons and other marks in Guitar Pro files are not shown yet.
+If it isn't on the sheet, you set it. A sheet without bar lines doesn't say how long each chord lasts, so the app guesses from the spacing and the tempo. **Chord timing** makes the guess slower or faster, or gives every chord the same length. Hammer-ons and other marks in Guitar Pro files are not shown yet.
 
 Saved songs keep their text and are read again each time they open. Text you haven't saved is lost on a reload.
 
@@ -106,7 +106,7 @@ Everything is saved in the browser you're using. It stays after you close the br
 |---|---|
 | "The mic is blocked" | Allow the mic for the page and in the browser, then press the button again. Use a desktop browser such as Chrome |
 | Everything reads behind or ahead | Run the **Mic delay** test in Settings. Bluetooth headphones add a lot of delay |
-| A song feels too fast or too slow | Edit it and change **Each chord lasts**, if the sheet has no bar lines. If it does, change the tempo |
+| A song feels too fast or too slow | Check the tempo. Then, if the sheet has no bar lines, edit the song and change **Chord timing** |
 | Right chords marked wrong | Check the tuner, then the song's capo. Turn down any speakers near the mic |
 | Clean chords marked as buzzing | Set **Buzz check** to Relaxed or Off |
 | A sheet loads with the wrong tempo, time or strumming | Set them in the song form. What you set is used, not the sheet |
@@ -166,7 +166,7 @@ A saved song:
   name: 'Red River Valley (simplified)',
   text: '| G | D | ...',     // the sheet, read again each time the song opens
   use: 'all',               // 'all', 'chords' or 'tab'
-  perChord: 2,              // bars for each chord, on lines without bar lines. 1 if it's missing
+  perChord: 'auto',         // chords without bar lines: 'auto', 'slower', 'faster', or bars for each one. 1 if it's missing
   bpm: 90,
   capo: 0,
   tuning: [40, 45, 50, 55, 59, 64],   // MIDI notes, low E first. null is a string that isn't used
@@ -215,6 +215,7 @@ A pattern longer than one bar's worth of spots runs over several bars. `readRhyt
 - **Tab lines** (`isTab`): six in a row make a block. Bar lines have to match on at least four strings. Where a number sits across the bar decides when it plays. A block with no bar lines is split by its width.
 - **Chord lines** (`chordTokens`): the whole line has to be chords, bar lines or repeats, so words aren't mistaken for chords. `| G | C |` gives one bar each, and `| Em D |` splits the bar. `%` repeats the bar before, and `x2` repeats the line.
 - **Words** (`isLyric`): a line right under some chords goes with them, split where each chord was written (`lyricsUnderChords`). Under a tab, they're matched to its bars. A repeated line shows its words only the first time.
+- **Chords with no bar lines** (`spacedLine`, `placeLine`): each line of words gets a set length, about 3.3 seconds rounded to 1, 2 or 4 bars, and its chords share it. A chord on the last word counts as the start of the next line. A line of only chords uses the length this song's chords usually have.
 - **Section names**: `[Verse]`, `Chorus:` and similar.
 - **A chord name right above a tab** is treated as a label.
 - **A whole web page pasted in**: only the part from the first `[Section]` on is used. Capo, tempo, time and strumming are still read from all of it.
@@ -314,7 +315,7 @@ Everything is in the browser's `localStorage`. The main keys:
 - Tested mostly with computer-made and recorded guitar sounds. Real rooms, guitars and mics vary.
 - One time and one strum pattern for each song.
 - Six-string guitar only. No bass yet.
-- On a sheet without bar lines, every chord lasts the same time. Add `|` to the lines that are different.
+- On a sheet without bar lines, chord timing is a guess. It's best on sheets with words, and it needs the right tempo. Add `|` to any line it gets wrong.
 - Very fast strumming, around five a second, gets missed sometimes in Hero.
 - Guitar Pro files that change time partway through are counted in plain quarter notes.
 

@@ -373,8 +373,8 @@
           </li>
           <li>
             <strong>Build it:</strong> type chords or tap the buttons, and put any words under them.
-            Each <code>|</code> starts a new bar. Or leave those out, and choose how long each chord
-            lasts.
+            Each <code>|</code> starts a new bar. Or leave those out, and the app guesses the timing
+            from where the chords sit over the words.
           </li>
           <li>
             <strong>Upload it:</strong> use any text file with a tab or chord sheet in it, or a
@@ -412,7 +412,7 @@ E|----------------|----------------|"
               <summary>What the symbols mean</summary>
               <ul role="list">
                 <li><code>| G | C |</code><span>Chords with bar lines. Each <code>|</code> starts a new bar</span></li>
-                <li><code>G &nbsp; C</code><span>Chords without bar lines. You choose how long each one lasts</span></li>
+                <li><code>G &nbsp; C</code><span>Chords without bar lines. The app guesses how long each one lasts</span></li>
                 <li><code>0</code><span>Open string: play it with no finger on it</span></li>
                 <li><code>5h7</code><span>Hammer on: pick 5, then tap a finger down on 7</span></li>
                 <li><code>7p5</code><span>Pull off: pick 7, then lift off so 5 rings</span></li>
@@ -430,11 +430,14 @@ E|----------------|----------------|"
               </p>
             </details>
               <label id="perl" hidden
-                >Each chord lasts<select autocomplete="off" id="per">
-                  <option value="0.5">Half a bar</option>
-                  <option value="1">1 bar</option>
-                  <option value="2" selected>2 bars</option>
-                  <option value="4">4 bars</option>
+                >Chord timing<select autocomplete="off" id="per">
+                  <option value="auto" selected>Guess it</option>
+                  <option value="slower">Guess, slower</option>
+                  <option value="faster">Guess, faster</option>
+                  <option value="0.5">Half a bar each</option>
+                  <option value="1">1 bar each</option>
+                  <option value="2">2 bars each</option>
+                  <option value="4">4 bars each</option>
                 </select></label
               >
             </div>
@@ -448,11 +451,14 @@ E|----------------|----------------|"
                 </p>
                 <p>
                   <strong>Without bar lines,</strong> like <code>G &nbsp; C</code>: most chord sheets
-                  online look like this. They don’t say how long each chord lasts, so you choose with
-                  <strong>Each chord lasts</strong>, under the box. If the song feels too fast, go up. If it feels too
-                  slow, go down.
+                  online look like this. They don’t say how long each chord lasts, so the app guesses from which
+                  word each chord sits over, and from the tempo. Set the tempo first, because it matters.
                 </p>
-                <p>If one line is different, add bar lines to just that line.</p>
+                <p>
+                  <strong>If it feels wrong,</strong> change <strong>Chord timing</strong>, under the
+                  box. Guess, slower holds every chord twice as long, and Guess, faster half as long. Or
+                  give them all the same length. If just one line is off, add bar lines to that line.
+                </p>
               </div>
             </details>
             <div id="mk">
