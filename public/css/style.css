@@ -1657,7 +1657,14 @@ footer .row {
 
 #aboutw {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
   margin-left: auto;
+}
+
+#version {
+  font-weight: 600;
 }
 
 /* looks like the links beside it, not like the game's buttons */
@@ -1837,7 +1844,7 @@ footer a:hover {
 }
 
 /* once About no longer fits beside the Ko-fi line, center the whole footer and its bubble */
-@media (max-width: 560px) {
+@media (max-width: 620px) {
   footer {
     text-align: center;
   }
@@ -1851,15 +1858,19 @@ footer a:hover {
     width: 100%;
   }
 
+  #aboutw {
+    justify-content: center;
+  }
+
   #about {
     left: 0;
     width: 100%;
     text-align: left;
-    transform-origin: 50% 100%;
+    transform-origin: calc(50% + 26px) 100%;
   }
 
   #about::after {
-    right: calc(50% - 7px);
+    right: calc(50% - 33px); /* points at About, which sits right of the version */
   }
 }
 
@@ -1868,4 +1879,70 @@ footer a:hover {
   #song {
     font-size: 14px;
   }
+}
+
+/* the letters in this font sit high, so nudge the question marks to the middle */
+.lab .q,
+#songl .q,
+#set legend .q,
+#hud #fq {
+  padding-top: 3.5px;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .lab .q,
+  #songl .q,
+  #set legend .q,
+  #hud #fq {
+    padding-top: 0;
+    text-box: trim-both cap alphabetic;
+  }
+}
+
+/* What's new */
+#log {
+  max-width: 720px;
+  padding-block: 28px 40px;
+}
+
+#log h1 {
+  margin: 18px 0 0;
+  font-size: 32px;
+  font-weight: 800;
+}
+
+#log section {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+
+#log h2 {
+  margin: 0;
+}
+
+#log time {
+  color: var(--soft);
+}
+
+#log h3 {
+  margin: 18px 0 0;
+  font-size: 17px;
+}
+
+#log ul {
+  margin: 6px 0 0;
+  padding-left: 1.2em;
+  display: grid;
+  gap: 6px;
+}
+
+#log a {
+  color: var(--ink);
+  font-weight: 700;
+  text-underline-offset: 3px;
+}
+
+#log a:hover {
+  color: var(--hot);
 }

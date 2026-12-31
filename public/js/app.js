@@ -322,6 +322,11 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     }
   }
 
+  // phones take much longer than computers to pass sound along, so start them closer to right
+  if (!('lat' in savedSettings) && matchMedia('(hover: none) and (pointer: coarse)').matches) {
+    $('lat').value = 225;
+  }
+
   const saveSettings = () => {
     store.set(
       'roads.settings',

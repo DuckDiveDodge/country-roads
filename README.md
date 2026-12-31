@@ -90,7 +90,7 @@ Pick a tuning when you add or edit a song, then change any string to make your o
 - Always tunes the open strings. Take the capo off, even if the song uses one.
 - "In tune" means within 5 cents.
 - **Match my guitar** listens to all six strings and adjusts the app to you, so you don't have to retune. Here, put the song's capo on. Afterwards the button becomes **Use standard pitch**.
-- **Mic delay** has a test: stay quiet for four clicks, then strum along with the next eight. It's usually around 60 ms on a computer and 270 ms on a phone.
+- **Mic delay** has a test: stay quiet for four clicks, then strum along with the next eight. It's usually around 60 ms on a computer and 225 ms on a phone, so it starts there.
 
 ## Themes
 
@@ -138,6 +138,7 @@ There are three scripts, loaded in this order. The first two know nothing about 
 |---|---|---|
 | `css/style.css` | All CSS. Each theme sets its own color variables on `[data-scene]` | `:root` |
 | `index.html` | Top bar, road, buttons, settings, song form, How to play | `<header>` |
+| `changelog.html` | What's new in each version. For a new version, add it here and change the number in the footer of `index.html` | |
 | `js/engine.js` | Reading music and listening. No page code, so it can be tested on its own in Node | `parseText`, `StrumTake` |
 | `js/scenes.js` | The backdrops | `SCENES`, `paintScene` |
 | `js/app.js` | Everything you can click, plus the game itself | `openSong`, `onFrame` |
