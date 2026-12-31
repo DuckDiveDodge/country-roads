@@ -225,7 +225,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       return {
         id: `${scale} ${position}`,
         group: scale,
-        name: `${scale}, ${position ? `position ${position}` : 'open position'} (frets ${Math.min(...all)} to ${Math.max(...all)})`,
+        name: `${scale}, ${position ? `position ${position}` : 'open position'} (frets ${Math.min(...all)}–${Math.max(...all)})`,
         bpm: 80,
         capo: 0,
         tuning: STANDARD_TUNING,
@@ -827,7 +827,8 @@ And I   shivered when the   cold wind   blows.`.slice(1),
 
     if (isPlaying) {
       if (!isWaitMode()) {
-        const lead = results.some(Boolean) ? 0 : 4;
+        // count in one bar, or two when the bars are short
+        const lead = results.some(Boolean) ? 0 : barBeats() * Math.ceil(3 / barBeats());
         songPosition -= lead;
         startTime = audioContext.currentTime - songPosition / beatsPerSecond();
         lastClick = Math.ceil(songPosition) - 1;
@@ -2039,32 +2040,10 @@ And I   shivered when the   cold wind   blows.`.slice(1),
   // Mic delay test
   // ==========================================================================
 
-  // Four clicks to stay quiet for, then eight to strum along with. The delay is how late the strums usually arrive.
-  // A phone often hears its own clicks, or feels them through its case. The quiet part shows how loud that is, and only
-  // louder sounds count as strums. If no strums come through, the clicks it heard give the delay instead.
+  // Four clicks to listen to, then eight to strum along with. The delay is how late the strums usually arrive.
   let delayTest = null;
   const DELAY_TEST_BEAT = 2 / 3;
   const showDelayMessage = t => ($('latm').textContent = t);
-
-  // the clicks are high, 3500 and 4200 Hz, where a quiet room has very little sound
-  function listenForClicks(now) {
-    if (now > delayTest.c[3] + 0.55) return;
-    analyser.getFloatTimeDomainData(sampleBuffer);
-    const spectrum = fftMag(sampleBuffer.subarray(8192 - 1024, 8192), 1024);
-    const bin = audioContext.sampleRate / 1024;
-    let level = 0;
-
-    for (let i = Math.floor(3200 / bin); i < 4500 / bin; i++) {
-      level += spectrum[i];
-    }
-
-    if (now < delayTest.c[0]) {
-      delayTest.hush.push(level);
-      delayTest.clickGate = Math.max(0.002, Math.max(...delayTest.hush.slice(3)) * 2.5);
-    } else if (level > delayTest.clickGate && now - (delayTest.heard.at(-1) || 0) > 0.3) {
-      delayTest.heard.push(now);
-    }
-  }
 
   function measureDelay(clicks, on) {
     const delays = clicks
@@ -2072,7 +2051,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
         let b = null;
         for (const t of on) {
           const x = t - c;
-          if (x > -0.05 && x < 0.6 && (b == null || x < b)) {
+          if (x > -0.12 && x < 0.5 && (b == null || x < b)) {
             b = x;
           }
         }
@@ -2082,11 +2061,10 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       .filter(x => x != null)
       .sort((a, b) => a - b);
 
-    if (delays.length < Math.min(5, clicks.length)) {
+    if (delays.length < 5)
       return {
         few: true,
       };
-    }
 
     const m = (delays[(delays.length - 1) >> 1] + delays[delays.length >> 1]) / 2;
     const k = delays.filter(x => Math.abs(x - m) < 0.06);
@@ -2133,43 +2111,25 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       showMessage('Paused', 'Press Resume to go on.');
     }
 
-    // a phone can keep the sound switched off for a moment, and then there would be no clicks
-    await Promise.race([startAudio().resume(), new Promise(ok => setTimeout(ok, 1000))]);
-
-    if (audioContext.state !== 'running') {
-      return showDelayMessage('The sound didn’t start. Press Test again.');
-    }
-
-    if (delayTest) return;
-
-    const t0 = audioContext.currentTime + 1;
-    const c = Array.from({ length: 12 }, (_, i) => t0 + i * DELAY_TEST_BEAT);
+    const t0 = startAudio().currentTime + 0.8;
+    const c = Array.from(
+      {
+        length: 12,
+      },
+      (_, i) => t0 + i * DELAY_TEST_BEAT
+    );
 
     delayTest = {
       c,
       on: [],
-      quiet: [],
-      hush: [],
-      heard: [],
-      clickGate: 9,
-      loud: 0,
-      early: 0,
-      gate: 0.012,
-      osc: c.map((t, i) => playClick(i % 4 === 0, t)),
+      osc: c.map((t, i) => playTestClick(i % 4 === 0, t)),
     };
     $('latb').textContent = 'Stop';
-    showDelayMessage('Just listen for the first bar, four clicks. Start strumming the open strings on the fifth click, the higher one.');
-
-    const finishTest = ms => {
-      const v = Math.min(400, Math.max(0, ms));
-
-      $('lat').value = v;
-      saveSettings();
-      stopDelayTest(`Done. Your mic delay is set to ${v} ms.`);
-    };
+    showDelayMessage(
+      'Just listen for the first bar, four clicks. Start strumming the open strings on the fifth click, the higher one.'
+    );
 
     let shown = 0;
-    let checked = false;
 
     delayTest.id = setInterval(() => {
       const n = audioContext.currentTime;
@@ -2191,44 +2151,39 @@ And I   shivered when the   cold wind   blows.`.slice(1),
         $('latn').textContent = 'Strum on the next click';
       }
 
-      if (!checked && n > c[3] + 0.55) {
-        checked = true;
-        if (delayTest.early > 1) {
-          delayTest.gate = Math.max(delayTest.gate, delayTest.loud * 1.3);
-        }
-      }
-
       if (n < c[11] + 0.6) return;
+      const early = c
+        .slice(0, 4)
+        .filter(x => delayTest.on.some(t => t - x > -0.1 && t - x < DELAY_TEST_BEAT - 0.15)).length;
       const r = measureDelay(
         c.slice(4),
         delayTest.on.filter(t => t > c[4] - 0.12)
       );
 
-      if (r.few) {
-        const heard = c
-          .slice(0, 4)
-          .map(x => delayTest.heard.map(t => t - x).find(d => d > 0 && d < 0.5))
-          .filter(Boolean)
-          .sort((x, y) => x - y);
-
-        // four evenly timed sounds: that's the speaker
-        if (heard.length === 4 && heard[3] - heard[0] < 0.035) {
-          return finishTest(Math.round(median(heard) * 200) * 5);
-        }
-
+      if (early > 2) {
         return stopDelayTest(
-          'It didn’t hear enough strums. Get closer to the mic or strum louder, once per click, and try again.'
+          'It heard sound during the first four clicks. Wait for those to finish before you strum. If you did wait, turn your speakers down or use headphones.'
+        );
+      }
+
+      if (r.few) {
+        return stopDelayTest(
+          'It didn’t hear enough strums. Strum a little louder, once per click, and try again.'
         );
       }
 
       if (r.loose) {
         return stopDelayTest(
-          'Your strums weren’t steady enough to measure. Try again, right along with the count.'
+          'Your strums weren’t steady enough to measure. Try again, right along with the clicks.'
         );
       }
 
-      finishTest(r.ms);
-    }, 30);
+      const v = Math.min(400, Math.max(0, r.ms));
+
+      $('lat').value = v;
+      saveSettings();
+      stopDelayTest(`Done. Your mic delay is set to ${v} ms.`);
+    }, 40);
   };
 
   // Fast strums on a held chord come too close together to study each one, so hearing the strum is enough.
@@ -2252,7 +2207,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     const hit = onsetDetector.push(
       fastBuffer,
       now,
-      delayTest ? delayTest.gate : 0.012,
+      0.012,
       isPlaying &&
         songEvents[eventIndex] &&
         (isSameChordAgain(eventIndex) ||
@@ -2266,16 +2221,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     $('meter').firstChild.style.width = Math.min(100, onsetDetector.level * 120) + '%';
 
     if (delayTest) {
-      listenForClicks(now);
-
-      // before the first click, learn how loud the room is, so mic hiss doesn't count as a strum
-      if (now < delayTest.c[0]) {
-        delayTest.quiet.push(onsetDetector.level);
-        delayTest.gate = Math.max(0.006, median(delayTest.quiet) * 2.2);
-      } else if (now < delayTest.c[3] + 0.55) {
-        delayTest.loud = Math.max(delayTest.loud, onsetDetector.level);
-        delayTest.early += hit;
-      } else if (hit) {
+      if (hit) {
         delayTest.on.push(now);
       }
 
@@ -2475,7 +2421,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
   }
 
   // ==========================================================================
-  // The main loop, and the metronome click
+  // The main loop, the metronome and the count-in
   // ==========================================================================
 
   function onFrame() {
@@ -2524,7 +2470,10 @@ And I   shivered when the   cold wind   blows.`.slice(1),
 
         if (b > lastClick) {
           lastClick = b;
-          if ($('click').checked) {
+          // the count-in always plays, so you know when to come in
+          if (b < songEvents[0].t - 0.02) {
+            playSticks();
+          } else if ($('click').checked) {
             playClick(b % barBeats() === 0);
           }
         }
@@ -2569,7 +2518,42 @@ And I   shivered when the   cold wind   blows.`.slice(1),
   }
 
   // a soft edge, so the mic doesn't take a click for a strum
-  function playClick(isAccent, when = audioContext.currentTime) {
+  // A short wooden knock: a tap of noise, and tones that die away fast. Each tone is [pitch, loudness, seconds].
+  // Low sound is cut out, so the mic doesn't take it for a string.
+  function playKnock({ tap, tones, cut, volume }, when) {
+    const rate = audioContext.sampleRate;
+    const knock = audioContext.createBuffer(1, Math.round(rate * 0.12), rate);
+    const samples = knock.getChannelData(0);
+
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / rate;
+      samples[i] = tap * (Math.random() * 2 - 1) * Math.exp(-t / 0.002);
+      for (const [pitch, loud, fade] of tones) {
+        samples[i] += loud * Math.sin(2 * Math.PI * pitch * t) * Math.exp(-t / fade);
+      }
+      samples[i] *= Math.min(1, t / 0.0012); // a hard edge would have low sound in it
+    }
+
+    const source = audioContext.createBufferSource();
+    const gain = audioContext.createGain();
+    let end = source;
+
+    for (let i = 0; i < 4; i++) {
+      const highs = audioContext.createBiquadFilter();
+      highs.type = 'highpass';
+      highs.frequency.value = cut;
+      end = end.connect(highs);
+    }
+
+    source.buffer = knock;
+    gain.gain.value = volume;
+    end.connect(gain).connect(audioContext.destination);
+    source.start(when);
+    return source;
+  }
+
+  // The mic delay test keeps its own short, high click. The mic doesn't mistake it for a strum.
+  function playTestClick(isAccent, when = audioContext.currentTime) {
     const oscillator = audioContext.createOscillator();
     const g = audioContext.createGain();
 
@@ -2583,6 +2567,41 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     oscillator.stop(when + 0.04);
     return oscillator;
   }
+
+  // two drumsticks tapped together, for the count-in
+  const playSticks = (when = audioContext.currentTime) =>
+    playKnock(
+      {
+        tap: 0.7,
+        tones: [
+          [2700, 0.6, 0.012],
+          [4100, 0.35, 0.008],
+        ],
+        cut: 2300,
+        volume: 0.36,
+      },
+      when
+    );
+
+  // the tock of a wooden metronome, a little higher on the first beat of a bar
+  const playClick = (isAccent, when = audioContext.currentTime) =>
+    playKnock(
+      {
+        tap: 0.25,
+        tones: isAccent
+          ? [
+              [2600, 0.7, 0.02],
+              [5200, 0.1, 0.006],
+            ]
+          : [
+              [2150, 0.7, 0.02],
+              [4300, 0.1, 0.006],
+            ],
+        cut: 2000,
+        volume: 0.36,
+      },
+      when
+    );
 
   // ==========================================================================
   // Drawing

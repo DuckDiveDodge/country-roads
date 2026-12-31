@@ -31,7 +31,7 @@ A few more things to know:
 
 ## Modes
 
-**Hero** keeps rolling. It's the mode you start in. You have about a quarter second either side of the line, less when strums are close together. Repeated strums show as plain bars.
+**Hero** keeps rolling. It's the mode you start in. Drumsticks count you in for one bar, even with the metronome off. You have about a quarter second either side of the line, less when strums are close together. Repeated strums show as plain bars.
 
 **Learning** waits at every strum, repeats included, until you play it right. Every strum shows its fret numbers. Strum too soon and it says "Too early" and keeps waiting. First try scores 100 for the note, second try 60, after that 30.
 

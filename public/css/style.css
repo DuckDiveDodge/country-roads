@@ -1835,3 +1835,37 @@ footer a:hover {
     max-width: 100%;
   }
 }
+
+/* once About no longer fits beside the Ko-fi line, center the whole footer and its bubble */
+@media (max-width: 560px) {
+  footer {
+    text-align: center;
+  }
+
+  footer .row {
+    justify-content: center;
+  }
+
+  footer p,
+  #aboutw {
+    width: 100%;
+  }
+
+  #about {
+    left: 0;
+    width: 100%;
+    text-align: left;
+    transform-origin: 50% 100%;
+  }
+
+  #about::after {
+    right: calc(50% - 7px);
+  }
+}
+
+/* the longest scale name still has to fit on a narrow phone */
+@media (max-width: 374px) {
+  #song {
+    font-size: 14px;
+  }
+}
