@@ -4104,12 +4104,21 @@ And I   shivered when the   cold wind   blows.`.slice(1),
   $('hitry').onclick = () => $('hi').close();
 
   // the same choice as Mode in Settings
-  const modeChoices = [...document.querySelectorAll('#modes input')];
-  const showModeChoice = () => modeChoices.forEach(x => (x.checked = x.value === $('mode').value));
+  const MODE_WORDS = {
+    time: 'The road keeps rolling, and you play along.',
+    wait: 'The road waits at each note until you play it right.',
+    drill: 'Switch between two chords for one minute.',
+  };
 
-  $('modes').onchange = e => {
-    $('mode').value = e.target.value;
+  const showModeChoice = () => {
+    $('himode').value = $('mode').value;
+    $('himodet').textContent = MODE_WORDS[$('mode').value];
+  };
+
+  $('himode').onchange = () => {
+    $('mode').value = $('himode').value;
     $('mode').dispatchEvent(new Event('input'));
+    showModeChoice();
   };
 
   $('hiadd').onclick = () => {

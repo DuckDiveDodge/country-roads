@@ -682,23 +682,16 @@ E|----------------|----------------|"
     <dialog id="hi" aria-labelledby="hih">
       <h2 id="hih">Welcome to Country Roads</h2>
       <p>Play your real guitar, and the app listens and scores you.</p>
-      <fieldset id="modes">
-        <legend>How do you want to play?</legend>
-        <label
-          ><input type="radio" name="hm" value="time" /><span
-            ><strong>Hero</strong> The road keeps rolling, and you play along.</span
-          ></label
-        ><label
-          ><input type="radio" name="hm" value="wait" /><span
-            ><strong>Learning</strong> The road waits at each note until you play it right.</span
-          ></label
-        ><label
-          ><input type="radio" name="hm" value="drill" /><span
-            ><strong>Chord drill</strong> Switch between two chords for one minute.</span
-          ></label
-        >
+      <div id="modes">
+        <label for="himode">How do you want to play?</label>
+        <select id="himode" aria-describedby="himodet">
+          <option value="time">Hero (recommended)</option>
+          <option value="wait">Learning (for beginners)</option>
+          <option value="drill">Chord drill</option>
+        </select>
+        <p id="himodet" role="status"></p>
         <p>You can change this any time: open Settings and look for Mode.</p>
-      </fieldset>
+      </div>
       <ol>
         <li>
           <strong>Pick a song.</strong>
