@@ -872,7 +872,7 @@ header.stack #lookrow {
 
 #songl {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   align-items: center;
   font-weight: 600;
   max-width: 100%;
@@ -880,7 +880,7 @@ header.stack #lookrow {
 
 #song {
   min-width: 0;
-  max-width: min(320px, 100%);
+  max-width: min(400px, 100%);
 }
 
 .tg {
@@ -1505,20 +1505,13 @@ legend {
   border-bottom: 1px solid var(--rule);
 }
 
-#songl {
-  margin-right: 6px;
-}
-
 #swap {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
   flex: none;
-}
-
-#listname {
-  min-width: 3.1em;
-  text-align: left;
+  min-width: 152px; /* the same for Songs and Scales */
 }
 
 #t6 {
@@ -1835,7 +1828,6 @@ footer a:hover {
   #songl {
     flex-wrap: wrap;
     width: 100%;
-    margin-right: 0;
   }
 
   #song {
