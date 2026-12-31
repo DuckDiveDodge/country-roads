@@ -1107,6 +1107,45 @@ legend {
   background: var(--hot);
 }
 
+/* right under the song box: the symbols on the left, chord length on the right */
+#under {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+
+#under details {
+  flex: 1 1 260px;
+}
+
+#perl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0 auto;
+}
+
+#perl select {
+  width: auto;
+}
+
+#read > div {
+  margin: 4px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 3px solid var(--rule);
+}
+
+#load #read p {
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+#load #read p:last-child {
+  margin: 0;
+}
+
 #tunef {
   display: grid;
   gap: 8px;
@@ -1330,7 +1369,7 @@ legend {
 #text {
   display: block;
   width: 100%;
-  height: 300px;
+  height: 366px;
   font:
     14px/1.45 ui-monospace,
     Consolas,
@@ -1542,10 +1581,14 @@ legend {
 }
 
 #sym {
-  margin: 10px 0 14px;
+  margin: 10px 0 0;
 }
 
-#sym summary {
+#read {
+  margin: 0 0 14px;
+}
+
+.fold summary {
   width: fit-content;
   padding: 10px 0;
   font-weight: 700;
@@ -1568,7 +1611,7 @@ legend {
   align-items: baseline;
 }
 
-#sym code {
+.fold code {
   font: 700 15px/1.4 ui-monospace, Consolas, monospace;
 }
 
@@ -1949,4 +1992,15 @@ footer a:hover {
 
 #log a:hover {
   color: var(--hot);
+}
+
+/* on a phone, chord length goes straight under the song box */
+@media (max-width: 480px) {
+  #perl {
+    order: -1;
+  }
+
+  #sym {
+    margin-top: 0;
+  }
 }

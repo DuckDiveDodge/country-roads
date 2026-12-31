@@ -651,7 +651,7 @@ function lyricsUnderChords(line, chords) {
     out[k].push(m[0]);
   }
 
-  return out.flatMap((words, k) => lyricPieces(words, chords[k].t, chords[k].len));
+  return out;
 }
 
 // ============================================================================
@@ -1120,6 +1120,7 @@ function parseText(text, options = {}) {
   );
 
   const use = options.use || 'all';
+  const perChord = options.perChord || 1; // bars for each chord, when the sheet has no bar lines
   const time = findTime(text);
   // with no strumming chosen yet, count the bars the way the sheet says
   const rhythm = readRhythm(
@@ -1232,11 +1233,22 @@ function parseText(text, options = {}) {
     return true;
   };
 
+  // no bar lines: the sheet doesn't say how long each chord lasts, so go by perChord. Half a bar puts them in pairs
+  const withoutBars = chords => {
+    result.loose = result.loose || chords.length > 0;
+    return perChord < 1
+      ? Array.from({ length: Math.ceil(chords.length / 2) }, (_, i) =>
+          chords.slice(i * 2, i * 2 + 2)
+        )
+      : chords.map(x => [x]);
+  };
+
   // plays a line of chords, and says where each one was written and when it comes
   const chordLine = l => {
     const tokens = chordTokens(l) && [...l.matchAll(/\||[^\s|]+/g)].map(m => [m[0], m.index]);
     let groups = [];
     let once;
+    let long = 1; // bars for each group
     if (tokens) {
       const rep = tokens.map(([x]) => /^\(?x(\d+)\)?$|^(\d+)x$/i.exec(x)).find(Boolean);
       const hasBar = tokens.some(([x]) => x === '|');
@@ -1260,7 +1272,8 @@ function parseText(text, options = {}) {
           groups.push(g);
         }
       } else {
-        groups = tokens.filter(([x]) => CHORD_PATTERN.test(x)).map(x => [x]);
+        groups = withoutBars(tokens.filter(([x]) => CHORD_PATTERN.test(x)));
+        long = Math.max(1, perChord);
       }
 
       once = groups.length;
@@ -1270,9 +1283,12 @@ function parseText(text, options = {}) {
         groups = Array(k).fill(groups.slice(0, MAX_BARS)).flat();
       }
     } else {
-      groups = [...l.matchAll(/\[([^\[\]\s]{1,30})\]/g)]
-        .filter(m => CHORD_PATTERN.test(m[1]))
-        .map(m => [[m[1], m.index]]);
+      groups = withoutBars(
+        [...l.matchAll(/\[([^\[\]\s]{1,30})\]/g)]
+          .filter(m => CHORD_PATTERN.test(m[1]))
+          .map(m => [m[1], m.index])
+      );
+      long = Math.max(1, perChord);
       once = groups.length;
     }
 
@@ -1282,7 +1298,7 @@ function parseText(text, options = {}) {
       nCh++;
       if (use === 'tab') continue;
       if (isFull()) break;
-      const len = beats / g.length;
+      const len = (beats * long) / g.length;
       g.slice(0, 64).forEach(([c, col], i) => {
         put(c, bar * beats + i * len, len);
         // a repeated line is sung once: the sheet doesn't say what the words are after that
@@ -1290,7 +1306,7 @@ function parseText(text, options = {}) {
           placed.push({ col, t: bar * beats + i * len, len });
         }
       });
-      bar++;
+      bar += long;
     }
 
     return placed;
@@ -1303,12 +1319,36 @@ function parseText(text, options = {}) {
   ).length;
   const doubleSpaced = written > 3 && touching < written * 0.1;
 
+  let last = null; // the latest chord with words, in case the next line of words has no chord of its own
+  const singUnder = (line, chords) => {
+    const words = lyricsUnderChords(line, chords);
+
+    words.slice(0, -1).forEach((w, k) => sing(lyricPieces(w, chords[k].t, chords[k].len)));
+
+    const { t, len } = chords.at(-1);
+    const from = result.lyrics.length;
+
+    sing(lyricPieces(words.at(-1), t, len));
+    last = { words: words.at(-1), t, len, from };
+  };
+
+  const taken = new Set(); // lines of words that already have a place
+
   const chordsAndWords = i => {
     const l = tabsToSpaces(lines[i]);
+
+    // words with no chord over them carry on from the last chord
+    if (last && !taken.has(i) && isLyric(l) && l.trim().length <= 60) {
+      result.lyrics.length = last.from;
+      sing(lyricPieces([...last.words, ...l.trim().split(/\s+/)], last.t, last.len));
+      last = null;
+      return;
+    }
     const inline = !chordTokens(l) && /\[[A-G][^\[\]\s]{0,29}\]/.test(l);
     const placed = chordLine(l);
 
     if (!placed.length) return;
+    last = null;
 
     // "[G]Hello [C]world": the words are on the same line, around the chords
     if (inline) {
@@ -1322,7 +1362,7 @@ function parseText(text, options = {}) {
         return '';
       });
 
-      if (/\p{L}/u.test(words)) return sing(lyricsUnderChords(words, placed));
+      if (/\p{L}/u.test(words)) return singUnder(words, placed);
 
       k = 0;
       for (const m of l.matchAll(/\[([^\[\]\s]{1,30})\]/g)) {
@@ -1332,10 +1372,11 @@ function parseText(text, options = {}) {
       }
     }
 
-    const under = doubleSpaced && !(lines[i + 1] || '').trim() ? lines[i + 2] : lines[i + 1];
+    const under = doubleSpaced && !(lines[i + 1] || '').trim() ? i + 2 : i + 1;
 
-    if (isLyric(under)) {
-      sing(lyricsUnderChords(tabsToSpaces(under), placed));
+    if (isLyric(lines[under])) {
+      taken.add(under);
+      singUnder(tabsToSpaces(lines[under]), placed);
     }
   };
 
@@ -1352,6 +1393,7 @@ function parseText(text, options = {}) {
     const nm = sectionName(lines[i]);
 
     if (nm) {
+      last = null;
       result.sections.push({
         t: bar * beats,
         name: nm,
@@ -1381,6 +1423,9 @@ function parseText(text, options = {}) {
     while (i + n < lines.length && isTab(lines[i + n])) {
       n++;
     }
+
+    last = null;
+    taken.add(i - 1).add(i + n); // words by a tab belong to the tab
 
     for (let b = 0; b + 6 <= n; b += 6) {
       nTab++;
@@ -1505,7 +1550,7 @@ function parseText(text, options = {}) {
           cuts.filter((c, q) => q && c - cuts[q - 1] > 4).length > 1 || width <= 24 || width === 34;
 
         const w = z - a - lead;
-        const len = closed ? 1 : Math.max(1, Math.ceil(w / (beats * step)));
+        const len = closed ? 1 : Math.max(1, Math.ceil(w / (beats * step) - 0.15)); // a dash or two extra isn't another bar
         let last = -1;
 
         sung.push({ a, w, lead, len: len * beats, t: bar * beats });

@@ -435,7 +435,11 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     const beats = meterOf(readRhythm(source.strum).time).beats;
     const parsed = source.events
       ? source
-      : parseText(source.text, { strum: source.strum || 0, use: source.use });
+      : parseText(source.text, {
+          strum: source.strum || 0,
+          use: source.use,
+          perChord: source.perChord,
+        });
 
     // Songs saved before the form filled in the tuning may still say Standard over a tab that says otherwise.
     const tuning =
@@ -534,7 +538,8 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     setFormTuning(STANDARD_TUNING);
     $('use').value = 'all';
     $('text').readOnly = false;
-    $('usel').hidden = $('trackl').hidden = true;
+    $('usel').hidden = $('trackl').hidden = $('perl').hidden = true;
+    $('per').value = 2;
     $('loadh').textContent = 'Add a song';
     $('save').textContent = 'Save and play';
     $('clear').textContent = 'Clear';
@@ -600,6 +605,8 @@ And I   shivered when the   cold wind   blows.`.slice(1),
         use: source.use,
       }).events.some(e => e.d);
     $('usel').hidden = !source.text || parseText(source.text).kind !== 'mixed';
+    $('per').value = source.perChord || 1; // songs saved before this setting got one bar each
+    $('perl').hidden = !source.text || !parseText(source.text, { use: source.use }).loose;
     $('loadh').textContent = 'Editing ' + source.name;
     $('save').textContent = 'Save changes';
     $('clear').textContent = 'Cancel';
@@ -3889,6 +3896,9 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     if (typeof raw.text === 'string' && raw.text) {
       clean.text = raw.text.slice(0, 300000);
       clean.use = ['all', 'chords', 'tab'].includes(raw.use) ? raw.use : 'all';
+      if ([0.5, 1, 2, 4].includes(raw.perChord)) {
+        clean.perChord = raw.perChord;
+      }
       return parseText(clean.text, {
         use: clean.use,
       }).events.length
@@ -4178,10 +4188,12 @@ And I   shivered when the   cold wind   blows.`.slice(1),
 
     const parsed = parseText(text, {
       use: $('use').value,
+      perChord: +$('per').value,
       strum: writeRhythm({ ...readRhythm(formPattern), pattern: '' }),
     });
 
     $('usel').hidden = parsed.kind !== 'mixed';
+    $('perl').hidden = !parsed.loose || $('use').value === 'tab';
     $('strumf').hidden = parsed.events.length > 0 && !parsed.events.some(e => e.d);
 
     if (parsed.capo != null) {
@@ -4227,7 +4239,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       : '';
   }
 
-  $('use').onchange = () => readSongText($('text').value);
+  $('use').onchange = $('per').onchange = () => readSongText($('text').value);
 
   $('text').oninput = () => readSongText($('text').value);
 
@@ -4610,6 +4622,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     } else {
       s.text = $('text').value;
       s.use = $('use').value;
+      s.perChord = +$('per').value;
       if (
         !parseText(s.text, {
           use: s.use,
@@ -4632,7 +4645,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       at = songs.push(s) - 1;
     } else {
       const o = songs[at];
-      if (o.runs && o.text === s.text && (o.use || 'all') === (s.use || 'all')) {
+      if (o.runs && o.text === s.text && (o.use || 'all') === (s.use || 'all') && (o.perChord || 1) === (s.perChord || 1)) {
         s.runs = o.runs;
       }
 

@@ -68,7 +68,7 @@ Read from a pasted or uploaded sheet, if it's written there:
 - **Strumming**: "D - D U D U", "down, down-up"
 - **Tab marks**: `h p t / \ s b ^ r ~ v w ( )`, plus any legend on the sheet that changes them. "What the symbols mean", under the song box, explains each one
 
-If it isn't on the sheet, you set it. Chords without bar lines get one bar each. Hammer-ons and other marks in Guitar Pro files are not shown yet.
+If it isn't on the sheet, you set it. A sheet without bar lines doesn't say how long each chord lasts, so you pick: half a bar, 1, 2 or 4 bars. Hammer-ons and other marks in Guitar Pro files are not shown yet.
 
 Saved songs keep their text and are read again each time they open. Text you haven't saved is lost on a reload.
 
@@ -106,6 +106,7 @@ Everything is saved in the browser you're using. It stays after you close the br
 |---|---|
 | "The mic is blocked" | Allow the mic for the page and in the browser, then press the button again. Use a desktop browser such as Chrome |
 | Everything reads behind or ahead | Run the **Mic delay** test in Settings. Bluetooth headphones add a lot of delay |
+| A song feels too fast or too slow | Edit it and change **Each chord lasts**, if the sheet has no bar lines. If it does, change the tempo |
 | Right chords marked wrong | Check the tuner, then the song's capo. Turn down any speakers near the mic |
 | Clean chords marked as buzzing | Set **Buzz check** to Relaxed or Off |
 | A sheet loads with the wrong tempo, time or strumming | Set them in the song form. What you set is used, not the sheet |
@@ -165,6 +166,7 @@ A saved song:
   name: 'Red River Valley (simplified)',
   text: '| G | D | ...',     // the sheet, read again each time the song opens
   use: 'all',               // 'all', 'chords' or 'tab'
+  perChord: 2,              // bars for each chord, on lines without bar lines. 1 if it's missing
   bpm: 90,
   capo: 0,
   tuning: [40, 45, 50, 55, 59, 64],   // MIDI notes, low E first. null is a string that isn't used
@@ -312,7 +314,7 @@ Everything is in the browser's `localStorage`. The main keys:
 - Tested mostly with computer-made and recorded guitar sounds. Real rooms, guitars and mics vary.
 - One time and one strum pattern for each song.
 - Six-string guitar only. No bass yet.
-- Chords without bar lines all get a full bar, because the sheet doesn't say how long they last.
+- On a sheet without bar lines, every chord lasts the same time. Add `|` to the lines that are different.
 - Very fast strumming, around five a second, gets missed sometimes in Hero.
 - Guitar Pro files that change time partway through are counted in plain quarter notes.
 

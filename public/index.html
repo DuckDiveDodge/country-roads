@@ -372,8 +372,9 @@
             show above the notes.
           </li>
           <li>
-            <strong>Build it:</strong> type chords or tap the buttons. Each <code>|</code> starts a
-            new bar.
+            <strong>Build it:</strong> type chords or tap the buttons, and put any words under them.
+            Each <code>|</code> starts a new bar. Or leave those out, and choose how long each chord
+            lasts.
           </li>
           <li>
             <strong>Upload it:</strong> use any text file with a tab or chord sheet in it, or a
@@ -388,8 +389,14 @@
               spellcheck="false"
               maxlength="300000"
               placeholder="[Verse]
-| G         | C       | Em    D     | G    |
-  Write the   words     under the     chords
+G           C
+Chords over the words
+Em          D
+No bar lines needed
+
+[Chorus]
+| G      | C      | Em  D |
+  Or add   bar      lines
 
 [Solo]
 e|----------------|----------------|
@@ -400,10 +407,12 @@ A|----------------|------------(7)-|
 E|----------------|----------------|"
               aria-label="Tab or chords"
             ></textarea>
-            <details id="sym">
+            <div id="under">
+              <details id="sym" class="fold">
               <summary>What the symbols mean</summary>
               <ul role="list">
-                <li><code>| G | C |</code><span>Chords. Each <code>|</code> starts a new bar</span></li>
+                <li><code>| G | C |</code><span>Chords with bar lines. Each <code>|</code> starts a new bar</span></li>
+                <li><code>G &nbsp; C</code><span>Chords without bar lines. You choose how long each one lasts</span></li>
                 <li><code>0</code><span>Open string: play it with no finger on it</span></li>
                 <li><code>5h7</code><span>Hammer on: pick 5, then tap a finger down on 7</span></li>
                 <li><code>7p5</code><span>Pull off: pick 7, then lift off so 5 rings</span></li>
@@ -419,6 +428,32 @@ E|----------------|----------------|"
                 On the road, a slide is a slanted line, a bend is a curved arrow and vibrato is a
                 wave. If your tab has its own key, the app uses that instead.
               </p>
+            </details>
+              <label id="perl" hidden
+                >Each chord lasts<select autocomplete="off" id="per">
+                  <option value="0.5">Half a bar</option>
+                  <option value="1">1 bar</option>
+                  <option value="2" selected>2 bars</option>
+                  <option value="4">4 bars</option>
+                </select></label
+              >
+            </div>
+            <details id="read" class="fold">
+              <summary>How chords are read</summary>
+              <div>
+                <p>
+                  <strong>With bar lines,</strong> like <code>| G | C |</code>: each <code>|</code> starts a
+                  new bar, so the timing is exact. Chords inside the same bar, like
+                  <code>| Em D |</code>, share it.
+                </p>
+                <p>
+                  <strong>Without bar lines,</strong> like <code>G &nbsp; C</code>: most chord sheets
+                  online look like this. They don’t say how long each chord lasts, so you choose with
+                  <strong>Each chord lasts</strong>, under the box. If the song feels too fast, go up. If it feels too
+                  slow, go down.
+                </p>
+                <p>If one line is different, add bar lines to just that line.</p>
+              </div>
             </details>
             <div id="mk">
               <p id="mkh">Or build it here. Pick a group, then tap a chord to add a bar of it.</p>
