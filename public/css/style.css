@@ -754,8 +754,16 @@ input[type='checkbox']:checked::before {
   align-items: center;
 }
 
-#tuneout:empty {
-  display: none;
+/* the tuner talks on its own line, so opening it doesn't move the buttons above */
+#tuner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+#tuner.open {
+  margin-top: 12px;
 }
 
 #setb {
@@ -769,6 +777,7 @@ input[type='checkbox']:checked::before {
 
 .pair {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
 
@@ -1224,6 +1233,10 @@ legend {
   gap: 2px;
   justify-content: flex-end;
   margin-top: 8px;
+}
+
+#pat:empty {
+  display: none;
 }
 
 #pat i {

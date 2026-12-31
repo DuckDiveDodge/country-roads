@@ -1985,12 +1985,21 @@ And I   shivered when the   cold wind   blows.`.slice(1),
   function updateMatchButton() {
     const on = $('tune').ariaPressed === 'true';
     $('match').hidden = !on;
+    $('tuner').classList.toggle('open', on);
     // one button: once your guitar is matched, it becomes the way back
     $('match').textContent = matchReadings
       ? 'Stop matching'
       : tuningOffset
         ? 'Use standard pitch'
         : 'Match my guitar';
+  }
+
+  // what the tuner says before it hears a string
+  function showTunerPrompt() {
+    if ($('tune').ariaPressed !== 'true') return;
+    $('tuneout').textContent = micStream
+      ? (tuningOffset ? `Matched to your guitar, ${centsText(tuningOffset)}. ` : '') + askForPluck()
+      : 'Turn the mic on first';
   }
 
   function showTuning(f) {
@@ -3398,6 +3407,9 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       micStream = null;
       $('mic').textContent = 'Turn mic on';
       $('meter').firstChild.style.width = 0;
+      matchReadings = null;
+      updateMatchButton();
+      showTunerPrompt();
       return;
     }
 
@@ -3458,12 +3470,13 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     src.connect(analyser);
     src.connect(lp).connect(fastAnalyser);
     onsetDetector = new OnsetDetector(a.sampleRate);
-    $('mic').textContent = 'Mic on (turn off)';
+    $('mic').textContent = 'Turn mic off';
 
     if (!isPlaying) {
       showMessage('Ready', 'Press Start.');
     }
 
+    showTunerPrompt();
     listMics();
   };
 
@@ -3523,12 +3536,8 @@ And I   shivered when the   cold wind   blows.`.slice(1),
     matchReadings = null;
     recentPitches = [];
     updateMatchButton();
-    $('tuneout').textContent = on
-      ? micStream
-        ? (tuningOffset ? `Matched to your guitar, ${centsText(tuningOffset)}. ` : '') +
-          askForPluck()
-        : 'Turn the mic on first'
-      : '';
+    $('tuneout').textContent = '';
+    showTunerPrompt();
   };
 
   $('match').onclick = () => {
