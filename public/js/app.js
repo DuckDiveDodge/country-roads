@@ -2525,7 +2525,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
   // a soft edge, so the mic doesn't take a click for a strum
   // A short wooden knock: a tap of noise, and tones that die away fast. Each tone is [pitch, loudness, seconds].
   // Low sound is cut out, so the mic doesn't take it for a string.
-  function playKnock({ tap, tones, cut, volume }, when) {
+  function playKnock({ tap, tones, cut, volume, soft = 0.0012 }, when) {
     const rate = audioContext.sampleRate;
     const knock = audioContext.createBuffer(1, Math.round(rate * 0.12), rate);
     const samples = knock.getChannelData(0);
@@ -2536,7 +2536,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       for (const [pitch, loud, fade] of tones) {
         samples[i] += loud * Math.sin(2 * Math.PI * pitch * t) * Math.exp(-t / fade);
       }
-      samples[i] *= Math.min(1, t / 0.0012); // a hard edge would have low sound in it
+      samples[i] *= Math.min(1, t / soft); // a hard edge would have low sound in it
     }
 
     const source = audioContext.createBufferSource();
@@ -2588,22 +2588,16 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       when
     );
 
-  // the tock of a wooden metronome, a little higher on the first beat of a bar
+  // the tock of a wooden metronome, a little higher on the first beat of a bar. One plain tone with a soft start keeps
+  // it dull. Much lower than this and the mic would start to hear it as a string.
   const playClick = (isAccent, when = audioContext.currentTime) =>
     playKnock(
       {
-        tap: 0.25,
-        tones: isAccent
-          ? [
-              [2600, 0.7, 0.02],
-              [5200, 0.1, 0.006],
-            ]
-          : [
-              [2150, 0.7, 0.02],
-              [4300, 0.1, 0.006],
-            ],
-        cut: 2000,
-        volume: 0.36,
+        tap: 0,
+        tones: [[isAccent ? 2000 : 1750, 0.7, 0.014]],
+        soft: 0.004,
+        cut: 1750,
+        volume: 0.42,
       },
       when
     );
