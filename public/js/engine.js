@@ -1360,21 +1360,38 @@ function parseText(text, options = {}) {
   let held = null; // the chord playing now: { name, t }
   let lastLength = lineBeats;
   let extraLines = 0;
+  let riffChord = null; // written over the tab that comes next
   const waiting = []; // sections that start with the next line
+
+  // Verses tend to hold every chord longer than choruses do, and to do it the same way each time. So keep track, for
+  // each kind of section, of whether every chord so far has lasted a whole line.
+  const kinds = new Map();
+  let kind = { long: 0, short: 0 };
+  let sectionStart = 0;
+  const startKind = name => {
+    const key = name.toLowerCase().replace(/[\s\d]+$/, '');
+    kind = kinds.get(key) || { long: 0, short: 0 };
+    kinds.set(key, kind);
+    sectionStart = now;
+  };
   const lengths = new Map();
 
-  const change = (name, t) => {
+  const change = (name, t, quick = false) => {
     if (held && t > held.t) {
       lastLength = t - held.t;
+      if (!held.quick) {
+        held.kind[lastLength >= lineBeats ? 'long' : 'short']++;
+      }
       lengths.set(lastLength, (lengths.get(lastLength) || 0) + 1);
       put(held.name, held.t, lastLength);
     }
-    held = { name, t };
+    held = { name, t, quick, kind };
   };
 
-  // a chord that ended the last line, before one that starts this line, needs time of its own
-  const finishHeld = () => {
-    if (!held || held.t !== now) return 0;
+  // a chord that ended the last line, before one that starts this line, needs time of its own. But a riff or a line of
+  // only chords that starts on that same chord is that chord, written again.
+  const finishHeld = (again = null) => {
+    if (!held || held.t !== now || held.name === again) return 0;
     const n = Math.min(lineBeats, Math.max(shortest, lastLength));
     now += n;
     return n;
@@ -1383,13 +1400,16 @@ function parseText(text, options = {}) {
   const startSections = () => {
     if (!waiting.length) return;
     now = Math.ceil(now / beats) * beats;
-    waiting.splice(0).forEach(name => result.sections.push({ t: now, name }));
+    waiting.splice(0).forEach(name => {
+      result.sections.push({ t: now, name });
+      startKind(name);
+    });
   };
 
   // back to counting in whole bars, before a tab or a line that has bar lines
-  const settle = () => {
+  const settle = again => {
     if (!spaced) return;
-    finishHeld();
+    finishHeld(again);
     now = Math.ceil(now / beats) * beats;
     if (held) {
       change(null, now);
@@ -1405,7 +1425,7 @@ function parseText(text, options = {}) {
 
     // just chords, like an intro: as long as this song's chords usually last
     if (!text) {
-      finishHeld();
+      finishHeld(chords[0].name);
       startSections();
       for (const c of chords) {
         change(c.name, now);
@@ -1418,7 +1438,8 @@ function parseText(text, options = {}) {
     const comma = text.indexOf(',') + 1;
     if (
       chords.length === 2 &&
-      comma &&
+      comma > text.length * 0.35 &&
+      comma < text.length * 0.65 &&
       chords[0].col < comma &&
       chords[0].col >= text.lastIndexOf(' ', comma - 1) &&
       chords[1].col >= text.lastIndexOf(' ') &&
@@ -1439,20 +1460,40 @@ function parseText(text, options = {}) {
         ? final.col >= text.lastIndexOf(' ') && final.col >= text.length * 0.8
         : held && final.col > (text.length + text.search(/\S/)) / 2);
     const inside = ends ? over.slice(0, -1) : over;
-    const before = inside.length ? finishHeld() : 0;
+    if (inside.length) finishHeld();
 
     startSections();
 
     const start = now;
-    let length = inside.length > 1 ? inside.length * shortest : lineBeats;
+    // chords squeezed together, like "G  D", are quick ones, so the others on that line are long
+    const quick = over.map(
+      (c, i) => (over[i + 1]?.col ?? 999) - c.col <= 3 || c.col - (over[i - 1]?.col ?? -999) <= 3
+    );
+    const longOnes = quick.includes(true) || (kind.long > 2 && !kind.short);
+    const each = inside.map((c, i) => (longOnes && !quick[i] ? lineBeats : shortest));
 
-    if (after.length && inside.length === 1) {
-      length = shortest;
-    } else if (!after.length && inside.length > 1 && inside.length % 2 && before % lineBeats === 0) {
-      length += shortest; // three chords fill four places: the last one is held
+    if (inside.length === 1) {
+      each[0] = after.length ? shortest : lineBeats;
     }
 
-    inside.forEach((c, i) => change(c.name, start + i * shortest));
+    let length = each.reduce((x, y) => x + y, 0) || lineBeats;
+
+    // three chords fill four places, if that's what keeps the section even: the last one is held
+    if (
+      !after.length &&
+      inside.length > 1 &&
+      inside.length % 2 &&
+      (start + length - sectionStart) % lineBeats
+    ) {
+      length += shortest;
+    }
+
+    let at = start;
+
+    inside.forEach((c, i) => {
+      change(c.name, at, quick[i]);
+      at += each[i];
+    });
     sing(lyricPieces(text.trim().split(/\s+/), start, length));
     now = start + length;
 
@@ -1462,7 +1503,7 @@ function parseText(text, options = {}) {
     }
 
     if (ends) {
-      change(final.name, now);
+      change(final.name, now, quick.at(-1));
     }
   };
 
@@ -1603,6 +1644,7 @@ function parseText(text, options = {}) {
         t: bar * beats,
         name: nm,
       });
+      startKind(nm);
       continue;
     }
 
@@ -1618,8 +1660,11 @@ function parseText(text, options = {}) {
 
       if (!over && spaced && spacedLine(i)) continue;
 
-      if (!over) {
-        settle();
+      if (over) {
+        riffChord = chordTokens(lines[i]).find(x => CHORD_PATTERN.test(x));
+      } else {
+        const first = chordTokens(lines[i])?.find(x => CHORD_PATTERN.test(x));
+        settle(isLyric(lines[i + 1]) ? null : first);
         chordsAndWords(i);
         now = bar * beats;
       }
@@ -1634,7 +1679,8 @@ function parseText(text, options = {}) {
     }
 
     last = null;
-    settle();
+    settle(riffChord);
+    riffChord = null;
     taken.add(i - 1).add(i + n); // words by a tab belong to the tab
 
     for (let b = 0; b + 6 <= n; b += 6) {
