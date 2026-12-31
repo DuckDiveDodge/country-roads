@@ -565,7 +565,7 @@ And I   shivered when the   cold wind   blows.`.slice(1),
           pitches.push(m);
         }
 
-        return `<label>${STRING_NAMES[i][0].toUpperCase() + STRING_NAMES[i].slice(1)}<select data-s="${i}">${pitches
+        return `<label>${STRING_NAMES[i][0].toUpperCase() + STRING_NAMES[i].slice(1)}<select data-s="${i}" autocomplete="off">${pitches
           .map(p => {
             const twice = pitches.some(q => q !== p && (q - p) % 12 === 0);
             return `<option value="${p}"${p === m ? ' selected' : ''}>${names[p % 12]}${twice ? (p < s ? ', low' : ', high') : ''}</option>`;

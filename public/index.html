@@ -111,8 +111,8 @@
       </h1>
       <span class="grp" id="lookrow"
         ><button id="rowb" aria-expanded="false" aria-controls="row">Show chord changes</button
-        ><select id="scene" aria-label="Background"></select
-        ><select id="rd" aria-label="Road" hidden></select></span
+        ><select autocomplete="off" id="scene" aria-label="Background"></select
+        ><select autocomplete="off" id="rd" aria-label="Road" hidden></select></span
       ><button id="how">How to play</button>
     </header>
     <main>
@@ -170,9 +170,9 @@
               ><span class="pair"
                 ><button id="skip">Skip</button><button id="hear">Hear it</button></span
               ><span class="pair nd"
-                ><label class="tg"><input type="checkbox" id="loop" />Loop</label
+                ><label class="tg"><input autocomplete="off" type="checkbox" id="loop" />Loop</label
                 ><label class="tg"
-                  ><input type="checkbox" id="click" />Metronome</label
+                  ><input autocomplete="off" type="checkbox" id="click" />Metronome</label
                 ></span
               >
             </div>
@@ -200,7 +200,7 @@
                   aria-label="Explain the modes"
                 >
                   ?</button
-                ><select id="mode">
+                ><select autocomplete="off" id="mode">
                   <option value="time">Hero</option>
                   <option value="wait">Learning</option>
                   <option value="drill">Chord drill, 1 minute</option>
@@ -223,13 +223,13 @@
               <span id="drill" class="row" hidden
                 ><label
                   >Switch
-                  <select id="dA" aria-label="First chord"></select></label
+                  <select autocomplete="off" id="dA" aria-label="First chord"></select></label
                 ><label
                   >and
-                  <select id="dB" aria-label="Second chord"></select></label></span
+                  <select autocomplete="off" id="dB" aria-label="Second chord"></select></label></span
               ><label class="nd"
                 >Speed
-                <input type="range" id="speed" min="25" max="120" step="5" value="100" /><output
+                <input autocomplete="off" type="range" id="speed" min="25" max="120" step="5" value="100" /><output
                   id="speedo"
                 ></output
               ></label>
@@ -254,10 +254,10 @@
               </div>
               <label class="nd" id="partl"
                 >Part
-                <select id="part"></select></label
+                <select autocomplete="off" id="part"></select></label
               ><label class="nd"
-                >Bars <input type="number" id="from" min="1" value="1" aria-label="First bar" /> to
-                <input type="number" id="to" min="1" value="1" aria-label="Last bar"
+                >Bars <input autocomplete="off" type="number" id="from" min="1" value="1" aria-label="First bar" /> to
+                <input autocomplete="off" type="number" id="to" min="1" value="1" aria-label="Last bar"
               /></label>
             </fieldset>
 
@@ -284,12 +284,12 @@
               </div>
               <label
                 >Input
-                <select id="inp">
+                <select autocomplete="off" id="inp">
                   <option value="">Turn the mic on to choose</option>
                 </select></label
               ><label
                 >Buzz check
-                <select id="buzz">
+                <select autocomplete="off" id="buzz">
                   <option value="99">Off</option>
                   <option value="-9">Relaxed</option>
                   <option value="-11.5" selected>Normal</option>
@@ -308,7 +308,7 @@
                   >
                     ?</button
                   ></span
-                ><input type="range" id="lat" min="0" max="400" step="5" value="60" /><output
+                ><input autocomplete="off" type="range" id="lat" min="0" max="400" step="5" value="60" /><output
                   id="lato"
                 ></output
                 ><button type="button" id="latb">Test</button>
@@ -351,7 +351,7 @@
               aria-label="Explain songs and scales"
             >
               ?</button
-            ><select id="song" aria-label="Song"></select></span
+            ><select autocomplete="off" id="song" aria-label="Song"></select></span
           ><span id="pb"></span><button id="edit">Edit song</button
           ><button id="del">Delete song</button><span id="delmsg" role="status"></span>
           <div class="tip" id="t6" hidden>
@@ -383,7 +383,7 @@
         <p>Songs stay saved in this browser.</p>
         <div class="g">
           <div>
-            <textarea
+            <textarea autocomplete="off"
               id="text"
               spellcheck="false"
               maxlength="300000"
@@ -426,9 +426,9 @@ E|----------------|----------------|"
               <div id="chips" class="row" role="group"></div>
               <div id="anyc" hidden>
                 <div class="row">
-                  <label>Chord<select id="aR"></select></label
-                  ><label>Type<select id="aQ"></select></label
-                  ><label>Bass note<select id="aB"></select></label><button id="aAdd">Add</button>
+                  <label>Chord<select autocomplete="off" id="aR"></select></label
+                  ><label>Type<select autocomplete="off" id="aQ"></select></label
+                  ><label>Bass note<select autocomplete="off" id="aB"></select></label><button id="aAdd">Add</button>
                 </div>
                 <div class="row">
                   <svg id="aD" viewBox="0 0 104 116" role="img"></svg>
@@ -438,7 +438,7 @@ E|----------------|----------------|"
               <div id="notes" hidden>
                 <div class="row">
                   <label
-                    >Each note lasts<select id="nL">
+                    >Each note lasts<select autocomplete="off" id="nL">
                       <option value="2">Half a beat</option>
                       <option value="4" selected>1 beat</option>
                       <option value="8">2 beats</option>
@@ -450,18 +450,18 @@ E|----------------|----------------|"
                 <div id="fb" role="group" aria-label="Fretboard. Use the arrow keys to move."></div>
               </div>
               <div class="row" id="mkx">
-                <label class="ck"><input type="checkbox" id="same" /><span id="samet"></span></label
+                <label class="ck"><input autocomplete="off" type="checkbox" id="same" /><span id="samet"></span></label
                 ><button id="undo" disabled>Undo</button>
               </div>
             </div>
           </div>
           <div class="f">
-            <label id="trackl" hidden>Guitar part<select id="track"></select></label>
+            <label id="trackl" hidden>Guitar part<select autocomplete="off" id="track"></select></label>
             <label
               >Song name<input id="songtitle" maxlength="60" autocomplete="off"
             /></label>
             <label id="usel" hidden
-              >This has tab and chords. Play<select id="use">
+              >This has tab and chords. Play<select autocomplete="off" id="use">
                 <option value="all">Everything, in order</option>
                 <option value="chords">Just the chords</option>
                 <option value="tab">Just the tab</option>
@@ -469,14 +469,14 @@ E|----------------|----------------|"
             >
             <div class="two">
               <label
-                >Tempo (BPM)<input
+                >Tempo (BPM)<input autocomplete="off"
                   type="number"
                   id="bpm"
                   min="30"
                   max="260"
                   value="90" /></label
               ><label
-                >Capo fret<input
+                >Capo fret<input autocomplete="off"
                   type="number"
                   id="capo"
                   min="0"
@@ -485,7 +485,7 @@ E|----------------|----------------|"
               /></label>
             </div>
             <label id="timel"
-              >Time<select id="time">
+              >Time<select autocomplete="off" id="time">
                   <option>4/4</option>
                   <option>3/4</option>
                   <option>2/4</option>
@@ -498,9 +498,9 @@ E|----------------|----------------|"
                 </select></label
             >
             <div id="timeo" class="row" hidden>
-              <label>Counts in a bar<input type="number" id="timea" min="1" max="16" value="4" /></label
+              <label>Counts in a bar<input autocomplete="off" type="number" id="timea" min="1" max="16" value="4" /></label
               ><label
-                >Each count is<select id="timeb">
+                >Each count is<select autocomplete="off" id="timeb">
                   <option value="2">a half note</option>
                   <option value="4" selected>a quarter note</option>
                   <option value="8">an eighth note</option>
@@ -535,7 +535,7 @@ E|----------------|----------------|"
                   press Tuner to tune to the new notes.
                 </p>
               </div>
-              <select id="tuning">
+              <select autocomplete="off" id="tuning">
                 <option value="40,45,50,55,59,64">Standard</option>
                 <option value="39,44,49,54,58,63">Half step down</option>
                 <option value="38,43,48,53,57,62">Whole step down</option>
@@ -588,12 +588,12 @@ E|----------------|----------------|"
                 </ul>
                 <p>New to this? Start with Once per chord, then try one strum on each beat.</p>
               </div>
-              <select id="strum"></select>
+              <select autocomplete="off" id="strum"></select>
               <div id="slotw">
                 <div class="two">
-                  <label>Smallest strum<select id="split"></select></label
+                  <label>Smallest strum<select autocomplete="off" id="split"></select></label
                   ><label
-                    >Pattern length<select id="pbars">
+                    >Pattern length<select autocomplete="off" id="pbars">
                       <option value="1">1 bar</option>
                       <option value="2">2 bars</option>
                       <option value="3">3 bars</option>
@@ -688,7 +688,7 @@ E|----------------|----------------|"
       <p>Play your real guitar, and the app listens and scores you.</p>
       <div id="modes">
         <label for="himode">How do you want to play?</label>
-        <select id="himode" aria-describedby="himodet">
+        <select autocomplete="off" id="himode" aria-describedby="himodet">
           <option value="time">Hero (recommended)</option>
           <option value="wait">Learning (for beginners)</option>
           <option value="drill">Chord drill</option>
