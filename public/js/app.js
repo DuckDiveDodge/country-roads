@@ -2533,14 +2533,14 @@ And I   shivered when the   cold wind   blows.`.slice(1),
   // a soft edge, so the mic doesn't take a click for a strum
   // A short wooden knock: a tap of noise, and tones that die away fast. Each tone is [pitch, loudness, seconds].
   // Low sound is cut out, so the mic doesn't take it for a string.
-  function playKnock({ tap, tones, cut, volume, soft = 0.0012 }, when) {
+  function playKnock({ tap, tapFade = 0.002, tones, cut, top, volume, soft = 0.0012 }, when) {
     const rate = audioContext.sampleRate;
     const knock = audioContext.createBuffer(1, Math.round(rate * 0.12), rate);
     const samples = knock.getChannelData(0);
 
     for (let i = 0; i < samples.length; i++) {
       const t = i / rate;
-      samples[i] = tap * (Math.random() * 2 - 1) * Math.exp(-t / 0.002);
+      samples[i] = tap * (Math.random() * 2 - 1) * Math.exp(-t / tapFade);
       for (const [pitch, loud, fade] of tones) {
         samples[i] += loud * Math.sin(2 * Math.PI * pitch * t) * Math.exp(-t / fade);
       }
@@ -2556,6 +2556,13 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       highs.type = 'highpass';
       highs.frequency.value = cut;
       end = end.connect(highs);
+    }
+
+    if (top) {
+      const lows = audioContext.createBiquadFilter();
+      lows.type = 'lowpass';
+      lows.frequency.value = top;
+      end = end.connect(lows);
     }
 
     source.buffer = knock;
@@ -2596,16 +2603,20 @@ And I   shivered when the   cold wind   blows.`.slice(1),
       when
     );
 
-  // the tock of a wooden metronome, a little higher on the first beat of a bar. One plain tone with a soft start keeps
-  // it dull. Much lower than this and the mic would start to hear it as a string.
+  // The metronome: a drumstick tapped lightly on a drum, a little firmer on the first beat of a bar. It's nearly all
+  // noise, because one clear tone sounds like a beep. The low part of a real drum is left out, or the mic would hear it.
   const playClick = (isAccent, when = audioContext.currentTime) =>
     playKnock(
       {
-        tap: 0,
-        tones: [[isAccent ? 2000 : 1750, 0.7, 0.014]],
-        soft: 0.004,
-        cut: 1750,
-        volume: 0.22,
+        tap: 1,
+        tapFade: 0.011,
+        tones: [
+          [2480, 0.16, 0.005],
+          [3270, 0.12, 0.004],
+        ],
+        cut: 2300,
+        top: 4200,
+        volume: isAccent ? 0.26 : 0.18,
       },
       when
     );
